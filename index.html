@@ -398,6 +398,43 @@
       animation: sweep-right calc(8s / var(--speed-mult)) ease-in-out infinite alternate;
     }
 
+    /* 3D Perspective Stage Horizon Floor Grid */
+    .stage-horizon-grid {
+      position: absolute;
+      left: -20%;
+      bottom: -14%;
+      width: 140%;
+      height: 58vh;
+      perspective: 640px;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+      opacity: 0.45;
+      mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.9) 0%, transparent 72%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.9) 0%, transparent 72%);
+      transition: opacity 0.4s ease;
+    }
+    .horizon-grid-mesh {
+      position: absolute;
+      inset: -64px 0 0 0;
+      transform-origin: 50% 100%;
+      transform: rotateX(74deg) translate3d(0, 0, 0);
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--red-glow, #ff2a5f) 34%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--red-glow, #ff2a5f) 34%, transparent) 1px, transparent 1px);
+      background-size: 64px 64px;
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .horizon-grid-mesh {
+        animation: horizon-grid-glide calc(3.2s / var(--speed-mult)) linear infinite;
+      }
+    }
+    @keyframes horizon-grid-glide {
+      from { transform: rotateX(74deg) translate3d(0, 0, 0); }
+      to { transform: rotateX(74deg) translate3d(0, 64px, 0); }
+    }
+
     @keyframes sweep-left {
       0% { transform: rotate(-24deg); opacity: 0.35; }
       50% { transform: rotate(12deg); opacity: 0.8; }
@@ -967,6 +1004,11 @@
         <div class="spotlight-beam spotlight-right"></div>
       </div>
 
+      <!-- 3D Perspective Stage Horizon Floor Grid -->
+      <div id="stage-horizon-grid" class="stage-horizon-grid" aria-hidden="true">
+        <div class="horizon-grid-mesh"></div>
+      </div>
+
       <!-- ======================================================================
            UNIFIED WORDMARK STAGE: HERO "AM" GLIDES SEAMLESSLY INTO "ANAND MELAVA"
            ====================================================================== -->
@@ -1147,6 +1189,12 @@
       <button id="btn-bloom" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Iris Bloom Aura (,)">
         <span id="bloom-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>
         <span id="bloom-label">Bloom: ON</span>
+      </button>
+
+      <!-- 3D Stage Horizon Floor Grid Button -->
+      <button id="btn-grid" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle 3D Stage Horizon Grid (')">
+        <span id="grid-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>
+        <span id="grid-label">Grid: ON</span>
       </button>
 
       <!-- Cinema Mode & Theater Fullscreen Buttons -->
@@ -1443,6 +1491,10 @@
           <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5">
             <span>Showreel Auto-Loop</span>
             <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">/</kbd>
+          </div>
+          <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5">
+            <span>Stage Horizon Grid</span>
+            <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">'</kbd>
           </div>
         </div>
         <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-neutral-400 text-center">
@@ -3888,6 +3940,9 @@
         toggleIrisBloom();
       } else if (e.code === 'Period') {
         toggleHarmonicShimmer();
+      } else if (e.code === 'Quote') {
+        e.preventDefault();
+        toggleHorizonGrid();
       } else if (e.code === 'Digit1') {
         applyTheme('crimson');
       } else if (e.code === 'Digit2') {
@@ -4558,6 +4613,31 @@
 
     let isFlaresEnabled = true;
     let isIrisBloomEnabled = true;
+    let isHorizonGridEnabled = true;
+
+    function toggleHorizonGrid() {
+      isHorizonGridEnabled = !isHorizonGridEnabled;
+      const grid = document.getElementById('stage-horizon-grid');
+      const dot = document.getElementById('grid-dot');
+      const label = document.getElementById('grid-label');
+      if (grid) {
+        grid.style.opacity = isHorizonGridEnabled ? '0.45' : '0';
+      }
+      if (dot) {
+        dot.className = isHorizonGridEnabled
+          ? 'w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]'
+          : 'w-2 h-2 rounded-full bg-neutral-600';
+      }
+      if (label) {
+        label.textContent = `Grid: ${isHorizonGridEnabled ? 'ON' : 'OFF'}`;
+      }
+      showDirectorToast(`Stage Horizon Grid: ${isHorizonGridEnabled ? 'ON' : 'OFF'}`, '🌐');
+    }
+
+    const btnGrid = document.getElementById('btn-grid');
+    if (btnGrid) {
+      btnGrid.addEventListener('click', toggleHorizonGrid);
+    }
 
     function toggleIrisBloom() {
       isIrisBloomEnabled = !isIrisBloomEnabled;
