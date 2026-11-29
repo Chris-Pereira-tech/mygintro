@@ -960,8 +960,8 @@
     </div>
 
     <!-- Director Suite Live HUD Toast Notification -->
-    <div id="director-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 flex items-center gap-2.5 bg-neutral-950/95 border border-white/20 backdrop-blur-md px-4 py-2 rounded-full text-xs font-medium text-white shadow-[0_0_24px_rgba(0,0,0,0.8)]">
-      <span id="toast-icon" class="text-rose-400 text-sm">🎬</span>
+    <div id="director-toast" role="status" aria-live="polite" aria-atomic="true" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 flex items-center gap-2.5 bg-neutral-950/95 border border-white/20 backdrop-blur-md px-4 py-2 rounded-full text-xs font-medium text-white shadow-[0_0_24px_rgba(0,0,0,0.8)]">
+      <span id="toast-icon" aria-hidden="true" class="text-rose-400 text-sm">🎬</span>
       <span id="toast-message" class="tracking-wide">Director HUD Ready</span>
     </div>
 
@@ -2629,6 +2629,11 @@
     }
 
     if (titleDialogForm && titleDialog) {
+      titleDialogForm.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) {
+          e.preventDefault();
+        }
+      });
       titleDialogForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const cleanedTitle = sanitizeCinemaInput(titleDialogInput ? titleDialogInput.value : '', 24);
@@ -2690,6 +2695,7 @@
       });
       presentsBadge.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
+          if (e.isComposing || e.keyCode === 229) return;
           e.preventDefault();
           presentsBadge.blur();
         }
@@ -3902,6 +3908,7 @@
 
     // Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
+      if (titleDialog && titleDialog.open) return;
       if (isEditableShortcutTarget(e.target)) {
         if (e.code === 'Escape') {
           if (e.target && typeof e.target.blur === 'function') e.target.blur();
@@ -4213,13 +4220,15 @@
         font: fontPresets[currentFontIndex] ? fontPresets[currentFontIndex].id : 'monumental',
         stock: filmStocks[currentFilmStockIndex] ? filmStocks[currentFilmStockIndex].id : 'standard',
         sound: soundscapes[currentSoundscapeIndex] ? soundscapes[currentSoundscapeIndex].id : 'epic',
+        room: roomPresets[currentRoomIndex] ? roomPresets[currentRoomIndex].id : 'imax',
         vignette: vignetteModes[currentVignetteIndex] ? vignetteModes[currentVignetteIndex].id : 'deep',
         crest: studioCrests[currentCrestIndex] ? studioCrests[currentCrestIndex].id : 'laurels',
         grain: filmGrainModes[currentFilmGrainIndex] ? filmGrainModes[currentFilmGrainIndex].id : 'subtle',
         speed: currentSpeed,
         aspect: aspectRatios[currentAspectIndex] ? aspectRatios[currentAspectIndex].name : 'Full',
         opticalFlares: isFlaresEnabled,
-        cameraShake: isScreenShakeEnabled
+        cameraShake: isScreenShakeEnabled,
+        horizonGrid: isHorizonGridEnabled
       };
       return JSON.stringify(cfg, null, 2);
     }
@@ -4323,6 +4332,17 @@
           const soundscapeLabel = document.getElementById('soundscape-label');
           if (soundscapeLabel) soundscapeLabel.textContent = `Score: ${sc.name.split(' ')[0]}`;
         }
+      }
+      if (cfg.room && typeof cfg.room === 'string') {
+        const rId = cfg.room.toLowerCase().trim();
+        const rIdx = roomPresets.findIndex((r) => r.id === rId);
+        if (rIdx !== -1) {
+          currentRoomIndex = rIdx;
+          applyRoomPreset();
+        }
+      }
+      if (typeof cfg.horizonGrid === 'boolean' && cfg.horizonGrid !== isHorizonGridEnabled) {
+        toggleHorizonGrid();
       }
       if (cfg.vignette && typeof cfg.vignette === 'string') {
         const vId = cfg.vignette.toLowerCase().trim();
@@ -4450,7 +4470,7 @@
     function loadLocalCinemaPreset() {
       try {
         const raw = localStorage.getItem(LOCAL_PRESET_STORAGE_KEY);
-        if (!raw) return false;
+        if (!raw || typeof raw !== 'string' || raw.length > MAX_PROJECT_JSON_BYTES) return false;
         const parsed = JSON.parse(raw);
         if (!isSafeProjectPayload(parsed)) return false;
         applyProjectConfig(parsed);
@@ -4604,7 +4624,7 @@
     let activeThemeKey = 'crimson';
 
     function applyTheme(key) {
-      if (!themes[key]) return;
+      if (typeof key !== 'string' || !Object.prototype.hasOwnProperty.call(themes, key)) return;
       activeThemeKey = key;
       const t = themes[key];
 
@@ -5170,7 +5190,11 @@
      * ========================================================================
      */
     function generateShareUrl() {
-      const url = new URL(window.location.origin + window.location.pathname);
+      const hasHttpOrigin = window.location.origin && window.location.origin !== 'null';
+      const baseHref = hasHttpOrigin
+        ? (window.location.origin + window.location.pathname)
+        : window.location.href.split('?')[0];
+      const url = new URL(baseHref);
       url.searchParams.set('title', currentTitleText);
       url.searchParams.set('theme', activeThemeKey);
       url.searchParams.set('font', fontPresets[currentFontIndex].id);
@@ -5186,10 +5210,10 @@
         navigator.clipboard.writeText(shareUrl).then(() => {
           showDirectorToast('Permalink Copied to Clipboard', '🔗');
         }).catch(() => {
-          prompt('Copy Cinema Permalink:', shareUrl);
+          showDirectorToast('Clipboard blocked — copy URL manually', '⚠️');
         });
       } else {
-        prompt('Copy Cinema Permalink:', shareUrl);
+        showDirectorToast('Clipboard unavailable in this context', '⚠️');
       }
     }
 
