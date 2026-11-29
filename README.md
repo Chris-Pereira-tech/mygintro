@@ -175,10 +175,10 @@ Cycle between 5 authentic post-production cinema color grading profiles via key 
 - **Browser Autoplay Resilience**: Web Audio context initialization includes graceful catch handlers and viewport-wide user gesture un-suspension listeners.
 
 ### 🧪 26. Automated Smoke Test Suite (`npm test`)
-- **Built-in Verification Harness**: Native Node.js test script (`test/intro-smoke.test.js`) executing 12 automated test suites verifying:
-  - 34 vital cinema DOM fixture IDs.
+- **Built-in Verification Harness**: Native Node.js test script (`test/intro-smoke.test.js`) executing 14 automated test suites verifying:
+  - 41 vital cinema DOM fixture IDs.
   - Complete schema for all 10 universe palettes and required color channels.
-  - Procedural soundscape synthesis routing, dynamics compressor, and shimmer audio nodes.
+  - Procedural soundscape synthesis routing, dynamics compressor, shimmer audio nodes, and binaural room acoustics presets.
   - All 5 typography presets and Google Fonts links.
   - Security sanitizer injection neutralization and length capping.
   - Parabolic arch and monogram anchor mathematical calculation accuracy.
@@ -188,6 +188,8 @@ Cycle between 5 authentic post-production cinema color grading profiles via key 
   - Project JSON configuration schema validator, prototype pollution defense, and tanh saturation math.
   - Modal dialog ARIA semantics, background `inert` isolation, and reduced-motion CSS guards.
   - Global shortcut input isolation, local preset vault persistence, and 16KB JSON payload caps.
+  - Native `<dialog>` top-layer semantics, showreel auto-loop, 3D stage horizon grid, and `aria-live="polite"` toast region.
+  - IME composition guards (`isComposing` / `keyCode === 229`), `themes` own-property lookup shield, and `file://` permalink safety.
 
 ### 💥 27. Dynamic Camera Impact Shake & Traumatic Shockwave Rumble (`Q`)
 - **Hollywood Trauma Physics**: Mathematically modeled quadratic impact camera shake (`shake = trauma^2 * scale`) simulating real cinema camera shudder during:
@@ -268,6 +270,20 @@ Cycle between 5 authentic post-production cinema color grading profiles via key 
 - **Accessible Dialogs & `inert` Isolation**: All modals expose `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, background `inert` state management, and automatic focus return on close.
 - **Targeted Reduced-Motion Support**: Opt-in `@media (prefers-reduced-motion: no-preference)` and targeted `@media (prefers-reduced-motion: reduce)` rules disable persistent stage motion cleanly without jarring `0.01ms` global transition overrides.
 
+### 🔁 42. Native Title & Tagline Studio Dialog & Showreel Auto-Loop (`/`)
+- **Native Top-Layer `<dialog>` (`E`)**: Replaces blocking browser prompts with `#title-dialog` (`showModal()`, `closedby="any"` with pointer light-dismiss fallback, `overscroll-behavior: contain`) to customize both the arched wordmark and presenter tagline together.
+- **Showreel Auto-Loop (`/`)**: Toggle continuous playback looping via `/` or **Loop** in the director HUD for unattended exhibition displays.
+
+### 🌐 43. 3D Perspective Stage Horizon Floor Grid (`'`)
+- **Compositor-Thread Floor Mesh**: A perspective-tilted horizon grid (`#stage-horizon-grid`) tinted by the active `--red-glow` theme variable drifts smoothly beneath the wordmark under `@media (prefers-reduced-motion: no-preference)` and toggles cleanly via `'` or **Grid**.
+
+### 🏛️ 44. Binaural Room Acoustics Engine (`=`)
+- **Acoustic Space Presets**: Cycle between **IMAX Hall**, **Cathedral**, **Studio Dry**, and **Deep Cosmos** via `=` or **Room** to dynamically regenerate the convolver stereo impulse response and adjust wet/dry room balance.
+
+### 🛡️ 45. IME Composition Safety, Theme Lookup & Live-Region Hardening
+- **IME-Safe Enter Handling**: Inline tagline editing and the Title Studio form ignore `Enter` confirmations during active IME composition (`e.isComposing || e.keyCode === 229`).
+- **Prototype & Origin Guards**: `applyTheme` enforces own-property checks (`Object.prototype.hasOwnProperty.call`), `loadLocalCinemaPreset` caps local storage reads at 16KB, `generateShareUrl` safely supports `file://` origins, and `#director-toast` exposes `role="status" aria-live="polite" aria-atomic="true"`.
+
 ---
 
 ## 🎬 Cinematic Timeline & Phase Breakdown
@@ -319,6 +335,9 @@ Cycle between 5 authentic post-production cinema color grading profiles via key 
 | `` ` `` | **Theater Fullscreen** | Toggle edge-to-edge browser fullscreen presentation mode |
 | `,` | **Iris Bloom Aura** | Toggle dynamic anamorphic iris bloom halo ring |
 | `.` | **Harmonic Shimmer** | Toggle Phase-3 crystalline octave-fifth shimmer overtones |
+| `/` | **Showreel Auto-Loop** | Toggle continuous automatic sequence looping for showreels |
+| `'` | **Stage Horizon Grid** | Toggle 3D perspective stage horizon floor grid |
+| `=` | **Room Acoustics** | Cycle binaural reverb room presets (IMAX, Cathedral, Studio, Cosmos) |
 | `←` / `→` | **Scrub Timeline** | Step forward / backward by 0.25 seconds |
 | `?` | **Shortcuts Modal** | Open interactive director shortcuts modal cheatsheet |
 | `Esc` | **Close Modal** | Close any open modal dialog |
