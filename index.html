@@ -872,6 +872,26 @@
       outline-offset: 2px;
     }
 
+    /* Native Modal <dialog> Top-Layer & Scroll Containment */
+    dialog.cinema-native-dialog {
+      margin: auto;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      max-width: min(92vw, 28rem);
+      width: 100%;
+    }
+    dialog.cinema-native-dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.cinema-native-dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .parallax-rig,
       .flare-corona,
@@ -1266,6 +1286,12 @@
         <button id="btn-speed-up" class="w-6 h-7 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition flex items-center justify-center text-xs font-bold" title="Speed Up Playback (])">+</button>
       </div>
 
+      <!-- Showreel Auto-Loop Button -->
+      <button id="btn-loop" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Toggle Showreel Auto-Loop (/)">
+        <span id="loop-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
+        <span id="loop-label">Loop: OFF</span>
+      </button>
+
       <!-- Shortcuts Cheatsheet Info Button -->
       <button id="btn-shortcuts" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-neutral-300 transition flex items-center justify-center" title="Keyboard Shortcuts (?)">
         ?
@@ -1414,6 +1440,10 @@
             <span>Harmonic Shimmer</span>
             <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">.</kbd>
           </div>
+          <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5">
+            <span>Showreel Auto-Loop</span>
+            <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">/</kbd>
+          </div>
         </div>
         <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-neutral-400 text-center">
           Tip: Click the presenter subtitle badge to type your custom director tagline!
@@ -1516,6 +1546,35 @@
         </div>
       </div>
     </div>
+
+    <!-- Native Title & Tagline Studio Dialog -->
+    <dialog id="title-dialog" closedby="any" aria-labelledby="title-dialog-heading" class="cinema-native-dialog">
+      <div class="bg-neutral-900 border border-white/15 rounded-2xl p-6 shadow-2xl text-white">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+          <h1 id="title-dialog-heading" class="text-base font-semibold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#ff2a5f]"></span>
+            Title &amp; Tagline Studio
+          </h1>
+          <form method="dialog">
+            <button type="submit" value="cancel" aria-label="Close title studio dialog" class="text-neutral-400 hover:text-white text-lg font-bold transition">&times;</button>
+          </form>
+        </div>
+        <form id="title-dialog-form" class="space-y-3 text-xs">
+          <div>
+            <label for="title-dialog-input" class="block text-neutral-300 font-medium mb-1">Cinema Wordmark (max 24 chars)</label>
+            <input id="title-dialog-input" type="text" maxlength="24" required autofocus class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white font-semibold tracking-wider uppercase focus:outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label for="tagline-dialog-input" class="block text-neutral-300 font-medium mb-1">Presenter Tagline (max 60 chars)</label>
+            <input id="tagline-dialog-input" type="text" maxlength="60" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-neutral-200 focus:outline-none focus:border-rose-500" />
+          </div>
+          <div class="pt-2 flex items-center justify-end gap-2">
+            <button type="button" id="btn-cancel-title-dialog" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-neutral-300 font-medium transition">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-semibold shadow-lg shadow-red-950/50 transition">Apply Wordmark</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
 
   </main>
 
@@ -2476,8 +2535,68 @@
       document.documentElement.style.setProperty('--glide-x-m', `${deltaM.toFixed(1)}px`);
     }
 
+    const titleDialog = document.getElementById('title-dialog');
+    const titleDialogForm = document.getElementById('title-dialog-form');
+    const titleDialogInput = document.getElementById('title-dialog-input');
+    const taglineDialogInput = document.getElementById('tagline-dialog-input');
+    const btnCancelTitleDialog = document.getElementById('btn-cancel-title-dialog');
+
+    if (titleDialog) {
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutsideDialog = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutsideTitle = false;
+        titleDialog.addEventListener('pointerdown', (e) => {
+          pressedOutsideTitle = isOutsideDialog(e, titleDialog);
+        });
+        titleDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutsideTitle && isOutsideDialog(e, titleDialog)) {
+            titleDialog.close('dismiss');
+          }
+        });
+      }
+      titleDialog.addEventListener('close', () => {
+        titleDialog.returnValue = '';
+      });
+    }
+
+    if (btnCancelTitleDialog && titleDialog) {
+      btnCancelTitleDialog.addEventListener('click', () => titleDialog.close('cancel'));
+    }
+
+    if (titleDialogForm && titleDialog) {
+      titleDialogForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cleanedTitle = sanitizeCinemaInput(titleDialogInput ? titleDialogInput.value : '', 24);
+        if (cleanedTitle) {
+          buildArchedWordmark(cleanedTitle);
+          const badge = document.getElementById('current-title-badge');
+          if (badge) badge.textContent = currentTitleText;
+        }
+        if (taglineDialogInput && presentsBadge) {
+          const cleanTag = sanitizeCinemaInput(taglineDialogInput.value, 60);
+          if (cleanTag) presentsBadge.textContent = cleanTag;
+        }
+        titleDialog.close('apply');
+        if (cleanedTitle) {
+          showDirectorToast(`Wordmark: ${currentTitleText}`, '🔤');
+          restartAnimation(false);
+        }
+      });
+    }
+
     function promptEditTitle() {
-      const rawTitle = prompt('Enter Cinema Title Wordmark (e.g. ANAND MELAVA, PARAMOUNT, CHRISTOPHER PEREIRA):', currentTitleText);
+      if (titleDialog && typeof titleDialog.showModal === 'function') {
+        if (titleDialogInput) titleDialogInput.value = currentTitleText;
+        if (taglineDialogInput && presentsBadge) {
+          taglineDialogInput.value = presentsBadge.textContent.trim();
+        }
+        titleDialog.showModal();
+        return;
+      }
+      const rawTitle = prompt('Enter Cinema Title Wordmark (e.g. ANAND MELAVA, PARAMOUNT):', currentTitleText);
       if (rawTitle !== null) {
         const cleaned = sanitizeCinemaInput(rawTitle, 24);
         if (cleaned) {
@@ -3400,12 +3519,34 @@
     let currentSpeed = 1;
     let isPaused = false;
     let isCinemaMode = false;
+    let isAutoLoopMode = false;
+    let lastAutoLoopTriggerAt = 0;
     let phaseTimers = [];
     let animationStartTime = Date.now();
     const introDuration = 5.5;
 
     const timelineScrubber = document.getElementById('timeline-scrubber');
     const timelineTime = document.getElementById('timeline-time');
+
+    function toggleAutoLoopMode() {
+      isAutoLoopMode = !isAutoLoopMode;
+      const dot = document.getElementById('loop-dot');
+      const label = document.getElementById('loop-label');
+      if (dot) {
+        dot.className = isAutoLoopMode
+          ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]'
+          : 'w-2 h-2 rounded-full bg-neutral-600';
+      }
+      if (label) {
+        label.textContent = `Loop: ${isAutoLoopMode ? 'ON' : 'OFF'}`;
+      }
+      showDirectorToast(`Showreel Auto-Loop: ${isAutoLoopMode ? 'ON' : 'OFF'}`, '🔁');
+    }
+
+    const btnLoop = document.getElementById('btn-loop');
+    if (btnLoop) {
+      btnLoop.addEventListener('click', toggleAutoLoopMode);
+    }
 
     function updateTimelineLoop() {
       if (!isPaused) {
@@ -3416,6 +3557,13 @@
         }
         if (timelineTime) {
           timelineTime.textContent = clamped.toFixed(1) + 's';
+        }
+        if (isAutoLoopMode && !isRecording && elapsed >= introDuration + 0.65) {
+          const now = Date.now();
+          if (now - lastAutoLoopTriggerAt > 1000) {
+            lastAutoLoopTriggerAt = now;
+            restartAnimation(false);
+          }
         }
       }
       requestAnimationFrame(updateTimelineLoop);
@@ -3762,6 +3910,9 @@
         applyTheme('eclipse');
       } else if (e.key === '?' || (e.shiftKey && e.code === 'Slash')) {
         toggleShortcutsModal();
+      } else if (!e.shiftKey && e.code === 'Slash') {
+        e.preventDefault();
+        toggleAutoLoopMode();
       } else if (e.code === 'Escape') {
         closeShortcutsModal();
         closePaletteModal();
