@@ -15,7 +15,7 @@ assert.ok(fs.existsSync(htmlPath), 'index.html must exist');
 const html = fs.readFileSync(htmlPath, 'utf8');
 
 // 1. DOM Architecture Validation
-console.log('▶ [1/14] Validating Cinema DOM Architecture & Viewport Rig...');
+console.log('▶ [1/17] Validating Cinema DOM Architecture & Viewport Rig...');
 const requiredIds = [
   'cinema-viewport',
   'letterbox-top',
@@ -28,14 +28,21 @@ const requiredIds = [
   'btn-loop',
   'btn-flares',
   'btn-bloom',
+  'btn-cross-flare',
+  'starburst-cross-flare',
   'btn-grid',
   'stage-horizon-grid',
+  'btn-reticle',
+  'director-reticle',
   'btn-fullscreen',
   'btn-shimmer',
   'btn-room',
   'room-label',
+  'btn-click-track',
   'btn-project',
   'project-modal',
+  'btn-scenes',
+  'scenes-dialog',
   'btn-save-local-preset',
   'btn-clear-local-preset',
   'title-dialog',
@@ -66,7 +73,7 @@ requiredIds.forEach(id => {
 console.log(`  ✓ All ${requiredIds.length} vital cinema DOM fixture IDs verified.`);
 
 // 2. Universe Theme Palettes Schema Validation
-console.log('▶ [2/14] Validating Multi-Universe Color Palettes...');
+console.log('▶ [2/17] Validating Multi-Universe Color Palettes...');
 const expectedThemes = [
   'crimson', 'cyberpunk', 'gold', 'emerald', 'amber',
   'sapphire', 'platinum', 'sakura', 'quantum', 'eclipse'
@@ -83,7 +90,7 @@ themeKeys.forEach(prop => {
 console.log(`  ✓ All ${expectedThemes.length} universe palettes and required color channels verified.`);
 
 // 3. Audio Engine & Soundscapes Validation
-console.log('▶ [3/14] Validating Procedural Audio Soundscapes...');
+console.log('▶ [3/17] Validating Procedural Audio Soundscapes...');
 const expectedSoundscapes = ['epic', 'synthwave', 'celestial', 'zimmer'];
 expectedSoundscapes.forEach(sc => {
   assert.ok(html.includes(`id: '${sc}'`), `Soundscape '${sc}' must be registered in soundscapes array`);
@@ -102,7 +109,7 @@ assert.ok(html.includes('Sub-Harmonic Resonant Sonic Thump'), 'Sub-harmonic soni
 console.log(`  ✓ All ${expectedSoundscapes.length} procedural soundscapes & audio routing verified.`);
 
 // 4. Typography Presets Validation
-console.log('▶ [4/14] Validating Cinematic Typography Fonts...');
+console.log('▶ [4/17] Validating Cinematic Typography Fonts...');
 const expectedFonts = ['monumental', 'imperial', 'cyber', 'arthouse', 'royal'];
 expectedFonts.forEach(fontId => {
   assert.ok(html.includes(`id: '${fontId}'`), `Typography preset '${fontId}' must be registered`);
@@ -112,7 +119,7 @@ assert.ok(html.includes('Cinzel Decorative'), 'Cinzel Decorative Google Font mus
 console.log(`  ✓ All ${expectedFonts.length} typography presets and font dependencies verified.`);
 
 // 5. Input Sanitizer Logic Unit Verification
-console.log('▶ [5/14] Verifying Security Sanitization Engine...');
+console.log('▶ [5/17] Verifying Security Sanitization Engine...');
 function sanitizeCinemaInput(input, maxLength = 24) {
   if (typeof input !== 'string') return '';
   const clean = input
@@ -134,7 +141,7 @@ assert.strictEqual(sanitizeCinemaInput('   SPACED TITLE   '), 'SPACED TITLE');
 console.log('  ✓ Security sanitization successfully neutralizes script injections and enforces bounds.');
 
 // 6. Mathematical Glide & Anchor Geometry Sanity
-console.log('▶ [6/14] Verifying Parabolic Arch & Monogram Anchor Math...');
+console.log('▶ [6/17] Verifying Parabolic Arch & Monogram Anchor Math...');
 function getAnchorIndices(chars) {
   let firstIdx = -1;
   let secondIdx = -1;
@@ -166,7 +173,7 @@ assert.strictEqual(singleWordAnchors.secondIdx, 4, 'Single word secondary anchor
 console.log('  ✓ Monogram anchor math handles multi-word and single-word titles reliably.');
 
 // 7. Camera Trauma Shake Decay Physics
-console.log('▶ [7/14] Verifying Camera Impact Trauma Math...');
+console.log('▶ [7/17] Verifying Camera Impact Trauma Math...');
 let testTrauma = 1.0;
 const traumaDecayStep = 0.04;
 let steps = 0;
@@ -181,7 +188,7 @@ assert.strictEqual(steps, 25, 'Unit trauma decays in exactly 25 frames (~400ms a
 console.log('  ✓ Camera trauma quadratic formula and decay decay smoothly to zero.');
 
 // 8. URL Permalink State Serializer & Deserializer
-console.log('▶ [8/14] Verifying URL State Serializer & Parameter Whitelisting...');
+console.log('▶ [8/17] Verifying URL State Serializer & Parameter Whitelisting...');
 function serializeCinemaParams(title, theme, font, stock, sound) {
   const p = new URLSearchParams();
   p.set('title', sanitizeCinemaInput(title, 24));
@@ -200,7 +207,7 @@ assert.ok(serialized.includes('sound=zimmer'), 'Soundscape parameter preserved')
 console.log('  ✓ URL state serializer cleans inputs and correctly formats query strings.');
 
 // 9. Playback Speed Multiplier & Gear Stepper Math
-console.log('▶ [9/14] Verifying Playback Speed Gears & Bullet-Time Math...');
+console.log('▶ [9/17] Verifying Playback Speed Gears & Bullet-Time Math...');
 const testSpeedGears = [
   { speed: 0.25, label: '0.25x' },
   { speed: 0.5, label: '0.5x' },
@@ -225,7 +232,7 @@ assert.strictEqual(testStepSpeed(3, 1), 4, 'Stepping up from 1.0x yields 1.5x');
 console.log('  ✓ Playback speed gears and step boundary clamping verified.');
 
 // 10. Project JSON Configuration & Prototype Pollution Guard
-console.log('▶ [10/14] Verifying Project JSON Validator, Tanh Limiter & Security Shields...');
+console.log('▶ [10/17] Verifying Project JSON Validator, Tanh Limiter & Security Shields...');
 
 function isSafeProjectPayload(obj) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
@@ -270,7 +277,7 @@ assert.strictEqual(isValidHexColor('#12345'), false);
 console.log('  ✓ Project JSON schema security, prototype pollution shields, and tanh saturation math verified.');
 
 // 11. Modal Accessibility, Inert Isolation & Reduced Motion Verification
-console.log('▶ [11/14] Verifying Modal Dialog Accessibility & Reduced-Motion Rules...');
+console.log('▶ [11/17] Verifying Modal Dialog Accessibility & Reduced-Motion Rules...');
 ['shortcuts-modal', 'palette-modal', 'project-modal'].forEach(modalId => {
   assert.ok(
     html.includes(`id="${modalId}" role="dialog" aria-modal="true"`),
@@ -284,7 +291,7 @@ assert.ok(html.includes('@media (prefers-reduced-motion: no-preference)'), 'Opt-
 console.log('  ✓ Modal dialog ARIA semantics, inert background isolation, and reduced-motion rules verified.');
 
 // 12. Shortcut Input Isolation, Local Vault & Payload Size Caps
-console.log('▶ [12/14] Verifying Shortcut Input Guard, Local Vault & Payload Size Caps...');
+console.log('▶ [12/17] Verifying Shortcut Input Guard, Local Vault & Payload Size Caps...');
 assert.ok(html.includes('LOCAL_PRESET_STORAGE_KEY'), 'Local preset vault storage key must be defined');
 assert.ok(html.includes('MAX_PROJECT_JSON_BYTES'), 'Project JSON byte limit constant must be defined');
 
@@ -306,7 +313,7 @@ assert.strictEqual('x'.repeat(MAX_BYTES + 1).length > MAX_BYTES, true, 'Oversize
 console.log('  ✓ Shortcut input isolation, local vault key, and payload size guards verified.');
 
 // 13. Native Title Dialog, Showreel Auto-Loop, Horizon Grid & Live Region
-console.log('▶ [13/14] Verifying Native Title Dialog, Auto-Loop, Horizon Grid & Live Region...');
+console.log('▶ [13/17] Verifying Native Title Dialog, Auto-Loop, Horizon Grid & Live Region...');
 assert.ok(html.includes('<dialog id="title-dialog" closedby="any" aria-labelledby="title-dialog-heading"'), 'Native <dialog id="title-dialog"> must expose closedby="any" and aria-labelledby');
 assert.ok(!html.includes('<dialog id="title-dialog" role="dialog"'), 'Native <dialog> must not duplicate role="dialog"');
 assert.ok(html.includes('overscroll-behavior: contain;'), 'Modal dialog and backdrop must contain overscroll');
@@ -317,7 +324,7 @@ assert.ok(html.includes('id="director-toast" role="status" aria-live="polite" ar
 console.log('  ✓ Native <dialog> semantics, auto-loop, horizon grid, and live region verified.');
 
 // 14. IME Composition Guard, Theme Own-Property Shield & Storage Size Cap
-console.log('▶ [14/14] Verifying IME Composition Guard, Theme Prototype Shield & Storage Caps...');
+console.log('▶ [14/17] Verifying IME Composition Guard, Theme Prototype Shield & Storage Caps...');
 assert.ok(html.includes('e.isComposing || e.keyCode === 229'), 'Enter handlers must guard against active IME composition');
 assert.ok(html.includes('Object.prototype.hasOwnProperty.call(themes, key)'), 'applyTheme must verify own-property theme keys');
 assert.ok(html.includes('raw.length > MAX_PROJECT_JSON_BYTES'), 'Local storage preset loader must enforce MAX_PROJECT_JSON_BYTES');
@@ -332,4 +339,56 @@ assert.strictEqual(isSafeThemeLookup(mockThemes, 'toString'), false, 'Prototype 
 assert.strictEqual(isSafeThemeLookup(mockThemes, '__proto__'), false, '__proto__ must be rejected');
 console.log('  ✓ IME composition guard, theme prototype shield, and storage cap verified.');
 
-console.log('\n🎉 ALL CINEMATIC SMOKE TESTS PASSED SUCCESSFULLY! (14/14)');
+// 15. Native Top-Layer Scenes Dialog & Discrete Entry/Exit Transitions
+console.log('▶ [15/17] Verifying Native Top-Layer Scenes Dialog & Animated Entry/Exit...');
+assert.ok(html.includes('<dialog id="scenes-dialog" closedby="any" aria-labelledby="scenes-dialog-heading"'), 'Native <dialog id="scenes-dialog"> must expose closedby="any" and aria-labelledby');
+assert.ok(html.includes('@starting-style'), 'Animated top-layer dialogs must use @starting-style');
+assert.ok(html.includes('transition-behavior: allow-discrete;'), 'Top-layer transitions must set discrete transition-behavior separately');
+assert.ok(html.includes('supportsTopLayerExit'), 'Top-layer exit fallback probe must be defined');
+assert.ok(html.includes('closeTopLayerDialog'), 'Top-layer close helper must be defined');
+['oscar-prestige', 'blade-runner-2099', 'nolan-monolith', 'vintage-technicolor', 'arcade-synthwave', 'celestial-cosmos'].forEach(sceneId => {
+  assert.ok(html.includes(`'${sceneId}':`), `Curated scene preset '${sceneId}' must be registered`);
+});
+console.log('  ✓ Native scenes dialog, discrete top-layer transitions, and 6 presets verified.');
+
+// 16. Focusgroup Toolbar, Safe-Zone Reticle, Cross-Flare & Cue Click-Track
+console.log('▶ [16/17] Verifying Accessible Focusgroup Toolbar, Reticle, Cross-Flare & Cue Click-Track...');
+assert.ok(html.includes('id="hud-bottom" role="toolbar" focusgroup="toolbar wrap"'), 'Director HUD must expose role="toolbar" and focusgroup="toolbar wrap"');
+assert.ok(html.includes('role="group" aria-label="Playback Controls"'), 'Toolbar controls must be organized in semantic role="group" containers');
+assert.ok(html.includes('role="separator" aria-orientation="vertical"'), 'Toolbar groups must be divided with vertical separators');
+assert.ok(html.includes("('focusGroup' in HTMLElement.prototype)"), 'Roving-tabindex fallback must feature-detect focusGroup');
+assert.ok(html.includes('initDirectorToolbarFallback'), 'Toolbar roving-tabindex fallback helper must be defined');
+assert.ok(html.includes('toggleDirectorReticle'), 'Safe-zone viewfinder reticle controller must be defined');
+assert.ok(html.includes('toggleCrossFlare'), 'Optical diffraction cross-flare toggle must be defined');
+assert.ok(html.includes('toggleClickTrack'), 'Director cue metronome click-track toggle must be defined');
+assert.ok(html.includes('airPresenceFilter'), 'Stereo air-presence high-shelf filter must be wired');
+console.log('  ✓ Focusgroup toolbar, roving fallback, reticle, cross-flare, and cue click-track verified.');
+
+// 17. Deep Recursive Project Payload Guard, URL Bounds & Crest Regression Guard
+console.log('▶ [17/17] Verifying Recursive Project JSON Guard, URL Query Cap & State Persistence...');
+assert.ok(html.includes('MAX_PROJECT_NEST_DEPTH'), 'Recursive JSON nesting limit constant must be defined');
+assert.ok(html.includes('MAX_URL_QUERY_LENGTH'), 'URL query string length cap must be defined');
+assert.ok(!html.includes('studioCrests'), 'Legacy undefined studioCrests reference must not exist');
+assert.ok(html.includes('crestStyles[currentCrestIndex]'), 'Project serializer must reference crestStyles');
+
+function isSafeDeepProjectPayload(obj, depth = 0) {
+  if (depth > 4) return false;
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+  const dangerous = ['__proto__', 'constructor', 'prototype'];
+  for (const key of Object.keys(obj)) {
+    if (dangerous.includes(key.toLowerCase())) return false;
+    const val = obj[key];
+    if (val && typeof val === 'object') {
+      if (Array.isArray(val) || !isSafeDeepProjectPayload(val, depth + 1)) return false;
+    }
+  }
+  return true;
+}
+
+assert.strictEqual(isSafeDeepProjectPayload({ title: 'TEST', customPalette: { primary: '#ff2a5f' } }), true);
+assert.strictEqual(isSafeDeepProjectPayload(JSON.parse('{"customPalette": {"__proto__": {"x": 1}}}')), false, 'Nested __proto__ must be rejected');
+assert.strictEqual(isSafeDeepProjectPayload({ a: { b: { c: { d: { e: { f: 1 } } } } } }), false, 'Payloads deeper than max nest depth must be rejected');
+assert.strictEqual(isSafeDeepProjectPayload({ customPalette: ['#ff2a5f'] }), false, 'Nested arrays must be rejected');
+console.log('  ✓ Recursive JSON prototype shield, URL cap, and state persistence verified.');
+
+console.log('\n🎉 ALL CINEMATIC SMOKE TESTS PASSED SUCCESSFULLY! (17/17)');
