@@ -4875,13 +4875,19 @@
         sound: soundscapes[currentSoundscapeIndex] ? soundscapes[currentSoundscapeIndex].id : 'epic',
         room: roomPresets[currentRoomIndex] ? roomPresets[currentRoomIndex].id : 'imax',
         vignette: vignetteModes[currentVignetteIndex] ? vignetteModes[currentVignetteIndex].id : 'deep',
-        crest: studioCrests[currentCrestIndex] ? studioCrests[currentCrestIndex].id : 'laurels',
+        crest: crestStyles[currentCrestIndex] ? crestStyles[currentCrestIndex].id : 'laurels',
         grain: filmGrainModes[currentFilmGrainIndex] ? filmGrainModes[currentFilmGrainIndex].id : 'subtle',
         speed: currentSpeed,
         aspect: aspectRatios[currentAspectIndex] ? aspectRatios[currentAspectIndex].name : 'Full',
         opticalFlares: isFlaresEnabled,
+        irisBloom: isIrisBloomEnabled,
+        crossFlare: isCrossFlareEnabled,
         cameraShake: isScreenShakeEnabled,
-        horizonGrid: isHorizonGridEnabled
+        horizonGrid: isHorizonGridEnabled,
+        reticle: isReticleEnabled,
+        shimmer: isShimmerEnabled,
+        clickTrack: isClickTrackEnabled,
+        autoLoop: isAutoLoopMode
       };
       return JSON.stringify(cfg, null, 2);
     }
@@ -4997,6 +5003,30 @@
       if (typeof cfg.horizonGrid === 'boolean' && cfg.horizonGrid !== isHorizonGridEnabled) {
         toggleHorizonGrid();
       }
+      if (typeof cfg.irisBloom === 'boolean' && cfg.irisBloom !== isIrisBloomEnabled) {
+        toggleIrisBloom();
+      }
+      if (typeof cfg.crossFlare === 'boolean' && cfg.crossFlare !== isCrossFlareEnabled) {
+        toggleCrossFlare();
+      }
+      if (typeof cfg.reticle === 'boolean' && cfg.reticle !== isReticleEnabled) {
+        toggleDirectorReticle();
+      }
+      if (typeof cfg.shimmer === 'boolean' && cfg.shimmer !== isShimmerEnabled) {
+        toggleHarmonicShimmer();
+      }
+      if (typeof cfg.clickTrack === 'boolean' && cfg.clickTrack !== isClickTrackEnabled) {
+        toggleClickTrack();
+      }
+      if (typeof cfg.autoLoop === 'boolean' && cfg.autoLoop !== isAutoLoopMode) {
+        toggleAutoLoopMode();
+      }
+      if (typeof cfg.opticalFlares === 'boolean' && cfg.opticalFlares !== isFlaresEnabled) {
+        toggleLensFlares();
+      }
+      if (typeof cfg.cameraShake === 'boolean' && cfg.cameraShake !== isScreenShakeEnabled) {
+        toggleScreenShake();
+      }
       if (cfg.vignette && typeof cfg.vignette === 'string') {
         const vId = cfg.vignette.toLowerCase().trim();
         const vIdx = vignetteModes.findIndex((v) => v.id === vId);
@@ -5007,7 +5037,7 @@
       }
       if (cfg.crest && typeof cfg.crest === 'string') {
         const cId = cfg.crest.toLowerCase().trim();
-        const cIdx = studioCrests.findIndex((c) => c.id === cId);
+        const cIdx = crestStyles.findIndex((c) => c.id === cId);
         if (cIdx !== -1) {
           currentCrestIndex = cIdx;
           renderCrest();
@@ -5861,7 +5891,11 @@
       url.searchParams.set('font', fontPresets[currentFontIndex].id);
       url.searchParams.set('stock', filmStocks[currentFilmStockIndex].id);
       url.searchParams.set('sound', soundscapes[currentSoundscapeIndex].id);
+      url.searchParams.set('room', roomPresets[currentRoomIndex].id);
       url.searchParams.set('vignette', vignetteModes[currentVignetteIndex].id);
+      if (isReticleEnabled) url.searchParams.set('reticle', '1');
+      if (!isCrossFlareEnabled) url.searchParams.set('crossFlare', '0');
+      if (isAutoLoopMode) url.searchParams.set('loop', '1');
       return url.toString();
     }
 
@@ -5948,6 +5982,27 @@
             applyVignette();
             restoredCount++;
           }
+        }
+        if (params.has('room')) {
+          const rId = params.get('room').toLowerCase().trim();
+          const rIdx = roomPresets.findIndex(r => r.id === rId);
+          if (rIdx !== -1) {
+            currentRoomIndex = rIdx;
+            applyRoomPreset();
+            restoredCount++;
+          }
+        }
+        if (params.get('reticle') === '1' && !isReticleEnabled) {
+          toggleDirectorReticle();
+          restoredCount++;
+        }
+        if (params.get('crossFlare') === '0' && isCrossFlareEnabled) {
+          toggleCrossFlare();
+          restoredCount++;
+        }
+        if (params.get('loop') === '1' && !isAutoLoopMode) {
+          toggleAutoLoopMode();
+          restoredCount++;
         }
 
         if (restoredCount > 0) {
