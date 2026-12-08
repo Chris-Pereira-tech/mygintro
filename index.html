@@ -4922,12 +4922,18 @@
     }
 
     const MAX_PROJECT_JSON_BYTES = 16384;
+    const MAX_PROJECT_NEST_DEPTH = 4;
 
-    function isSafeProjectPayload(obj) {
+    function isSafeProjectPayload(obj, depth = 0) {
+      if (depth > MAX_PROJECT_NEST_DEPTH) return false;
       if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
       const dangerous = ['__proto__', 'constructor', 'prototype'];
       for (const key of Object.keys(obj)) {
         if (dangerous.includes(key.toLowerCase())) return false;
+        const val = obj[key];
+        if (val && typeof val === 'object') {
+          if (Array.isArray(val) || !isSafeProjectPayload(val, depth + 1)) return false;
+        }
       }
       return true;
     }
@@ -4947,7 +4953,8 @@
         }
       }
       if (cfg.subtitle && typeof cfg.subtitle === 'string' && presentsBadge) {
-        presentsBadge.textContent = sanitizeCinemaInput(cfg.subtitle, 28);
+        const cleanSub = sanitizeCinemaInput(cfg.subtitle, 60);
+        if (cleanSub) presentsBadge.textContent = cleanSub;
       }
       if (cfg.customPalette && isSafeProjectPayload(cfg.customPalette)) {
         const p = cfg.customPalette;
@@ -5079,12 +5086,16 @@
     if (tabImportBtn) tabImportBtn.addEventListener('click', () => switchProjectTab('import'));
 
     if (btnCopyProjectJson) {
-      btnCopyProjectJson.addEventListener('click', () => {
+      btnCopyProjectJson.addEventListener('click', async () => {
         const json = projectJsonOutput ? projectJsonOutput.value : serializeProjectConfig();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(json).then(() => {
-            showDirectorToast('Project JSON Copied to Clipboard', '📋');
-          });
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.writeText) {
+            throw new Error('Clipboard unavailable');
+          }
+          await navigator.clipboard.writeText(json);
+          showDirectorToast('Project JSON Copied to Clipboard', '📋');
+        } catch (err) {
+          showDirectorToast('Copy failed — copy JSON manually', '⚠️');
         }
       });
     }
@@ -5899,16 +5910,16 @@
       return url.toString();
     }
 
-    function copyShareUrl() {
+    async function copyShareUrl() {
       const shareUrl = generateShareUrl();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          showDirectorToast('Permalink Copied to Clipboard', '🔗');
-        }).catch(() => {
-          showDirectorToast('Clipboard blocked — copy URL manually', '⚠️');
-        });
-      } else {
-        showDirectorToast('Clipboard unavailable in this context', '⚠️');
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          throw new Error('Clipboard unavailable');
+        }
+        await navigator.clipboard.writeText(shareUrl);
+        showDirectorToast('Permalink Copied to Clipboard', '🔗');
+      } catch (err) {
+        showDirectorToast('Copy failed — copy URL manually', '⚠️');
       }
     }
 
@@ -5917,8 +5928,14 @@
       btnShare.addEventListener('click', copyShareUrl);
     }
 
+    const MAX_URL_QUERY_LENGTH = 2048;
+
     function restoreStateFromUrl() {
       try {
+        if (typeof window.location.search === 'string' && window.location.search.length > MAX_URL_QUERY_LENGTH) {
+          showDirectorToast('Ignored oversized URL configuration', '⚠️');
+          return 0;
+        }
         const params = new URLSearchParams(window.location.search);
         let restoredCount = 0;
 
