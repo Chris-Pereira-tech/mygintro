@@ -768,6 +768,81 @@
       transition: opacity 0.08s ease-out;
     }
 
+    /* ==========================================================================
+       DIRECTOR BROADCAST SAFE-ZONE VIEWFINDER RETICLE (KEY -)
+       ========================================================================== */
+    .director-reticle {
+      position: fixed;
+      inset: 0;
+      z-index: 33;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .director-reticle.active {
+      opacity: 1;
+    }
+    .reticle-action-safe {
+      position: absolute;
+      inset: 5%;
+      border: 1px dashed color-mix(in oklab, var(--red-glow, #ff2a5f) 42%, rgba(255, 255, 255, 0.45));
+    }
+    .reticle-title-safe {
+      position: absolute;
+      inset: 10%;
+      border: 1px dashed rgba(255, 255, 255, 0.24);
+    }
+    .reticle-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: color-mix(in oklab, var(--red-glow, #ff2a5f) 78%, #ffffff);
+      border-style: solid;
+      border-width: 0;
+    }
+    .reticle-corner-tl { top: 5%; left: 5%; border-top-width: 2px; border-left-width: 2px; }
+    .reticle-corner-tr { top: 5%; right: 5%; border-top-width: 2px; border-right-width: 2px; }
+    .reticle-corner-bl { bottom: 5%; left: 5%; border-bottom-width: 2px; border-left-width: 2px; }
+    .reticle-corner-br { bottom: 5%; right: 5%; border-bottom-width: 2px; border-right-width: 2px; }
+    .reticle-crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 26px;
+      height: 26px;
+      transform: translate(-50%, -50%);
+    }
+    .reticle-crosshair::before,
+    .reticle-crosshair::after {
+      content: '';
+      position: absolute;
+      background: color-mix(in oklab, var(--red-glow, #ff2a5f) 68%, #ffffff);
+    }
+    .reticle-crosshair::before {
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      transform: translateY(-50%);
+    }
+    .reticle-crosshair::after {
+      left: 50%;
+      top: 0;
+      width: 1px;
+      height: 100%;
+      transform: translateX(-50%);
+    }
+    .reticle-slate-tag {
+      position: absolute;
+      top: calc(5% + 8px);
+      left: calc(5% + 12px);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.72);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
     /* Hollywood Letterbox Cinema Aspect Ratio Bars */
     .letterbox-bar {
       position: fixed;
@@ -1022,6 +1097,18 @@
     <!-- Cinematic Vignette Shutter Overlay -->
     <div id="vignette-overlay" class="vignette-overlay vignette-deep pointer-events-none"></div>
 
+    <!-- Director Broadcast Safe-Zone Viewfinder Reticle -->
+    <div id="director-reticle" class="director-reticle pointer-events-none" aria-hidden="true">
+      <div class="reticle-action-safe"></div>
+      <div class="reticle-title-safe"></div>
+      <div class="reticle-corner reticle-corner-tl"></div>
+      <div class="reticle-corner reticle-corner-tr"></div>
+      <div class="reticle-corner reticle-corner-bl"></div>
+      <div class="reticle-corner reticle-corner-br"></div>
+      <div class="reticle-crosshair"></div>
+      <div class="reticle-slate-tag">SMPTE SAFE // 90% ACTION · 80% TITLE · 24FPS</div>
+    </div>
+
     <!-- 3D PARALLAX CAMERA RIG -->
     <div id="parallax-rig" class="parallax-rig">
       <!-- Anamorphic Ruby Beam & Core Glow -->
@@ -1242,6 +1329,12 @@
       <button id="btn-grid" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle 3D Stage Horizon Grid (')">
         <span id="grid-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>
         <span id="grid-label">Grid: ON</span>
+      </button>
+
+      <!-- Broadcast Safe-Zone Reticle Button -->
+      <button type="button" id="btn-reticle" aria-pressed="false" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Safe-Zone Viewfinder Reticle (-)">
+        <span id="reticle-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
+        <span id="reticle-label">Reticle: OFF</span>
       </button>
 
       <!-- Cinema Mode & Theater Fullscreen Buttons -->
@@ -1558,6 +1651,10 @@
           <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5">
             <span>Room Acoustics</span>
             <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">=</kbd>
+          </div>
+          <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5">
+            <span>Safe-Zone Reticle</span>
+            <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">-</kbd>
           </div>
         </div>
         <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-neutral-400 text-center">
@@ -2024,6 +2121,35 @@
     const btnCrt = document.getElementById('btn-crt');
     if (btnCrt) {
       btnCrt.addEventListener('click', toggleCrtMode);
+    }
+
+    /**
+     * ========================================================================
+     * DIRECTOR BROADCAST SAFE-ZONE VIEWFINDER RETICLE (KEY -)
+     * ========================================================================
+     */
+    let isReticleEnabled = false;
+
+    function toggleDirectorReticle() {
+      isReticleEnabled = !isReticleEnabled;
+      const reticle = document.getElementById('director-reticle');
+      const dot = document.getElementById('reticle-dot');
+      const label = document.getElementById('reticle-label');
+      const btn = document.getElementById('btn-reticle');
+      if (reticle) reticle.classList.toggle('active', isReticleEnabled);
+      if (dot) {
+        dot.className = isReticleEnabled
+          ? 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]'
+          : 'w-2 h-2 rounded-full bg-neutral-600';
+      }
+      if (label) label.textContent = `Reticle: ${isReticleEnabled ? 'ON' : 'OFF'}`;
+      if (btn) btn.setAttribute('aria-pressed', String(isReticleEnabled));
+      showDirectorToast(`Safe-Zone Reticle: ${isReticleEnabled ? 'ON' : 'OFF'}`, '📐');
+    }
+
+    const btnReticle = document.getElementById('btn-reticle');
+    if (btnReticle) {
+      btnReticle.addEventListener('click', toggleDirectorReticle);
     }
 
     /**
@@ -4262,6 +4388,8 @@
       } else if (e.code === 'Equal') {
         initAudioEngine();
         cycleRoomPreset();
+      } else if (e.code === 'Minus') {
+        toggleDirectorReticle();
       } else if (e.code === 'Digit1') {
         applyTheme('crimson');
       } else if (e.code === 'Digit2') {
