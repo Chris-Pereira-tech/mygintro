@@ -929,6 +929,53 @@
       backdrop-filter: blur(8px);
     }
 
+    /* Smooth Top-Layer Entry & Exit Animation for Animated Native Dialogs */
+    dialog.cinema-animated-dialog {
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.28s;
+      transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.cinema-animated-dialog {
+        transform: scale(0.94) translateY(8px);
+      }
+    }
+    dialog.cinema-animated-dialog:where([open]:not([data-closing])) {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.cinema-animated-dialog:where([open]:not([data-closing])) {
+        transform: scale(1) translateY(0);
+        @starting-style {
+          transform: scale(0.94) translateY(8px);
+        }
+      }
+    }
+    dialog.cinema-animated-dialog::backdrop {
+      background-color: rgba(0, 0, 0, 0);
+      transition-property: background-color, display, overlay;
+      transition-duration: 0.28s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+    dialog.cinema-animated-dialog:where([open]:not([data-closing]))::backdrop {
+      background-color: rgba(0, 0, 0, 0.78);
+      @starting-style {
+        background-color: rgba(0, 0, 0, 0);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      dialog.cinema-animated-dialog,
+      dialog.cinema-animated-dialog::backdrop {
+        transition-duration: 0.1s;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .parallax-rig,
       .flare-corona,
@@ -1228,6 +1275,12 @@
       <button id="btn-project" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Open Cinema Project Studio">
         <span class="text-rose-400 text-xs">💾</span>
         <span>Project</span>
+      </button>
+
+      <!-- Curated Hollywood Scenes Studio Button -->
+      <button type="button" id="btn-scenes" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Open Curated Director Scenes Studio">
+        <span class="text-amber-300 text-xs" aria-hidden="true">🎞️</span>
+        <span>Scenes</span>
       </button>
 
       <!-- Cinema WebM Video Reel Recorder Button -->
@@ -1635,6 +1688,48 @@
             <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-semibold shadow-lg shadow-red-950/50 transition">Apply Wordmark</button>
           </div>
         </form>
+      </div>
+    </dialog>
+
+    <!-- Native Curated Director Scenes Studio Dialog -->
+    <dialog id="scenes-dialog" closedby="any" aria-labelledby="scenes-dialog-heading" class="cinema-native-dialog cinema-animated-dialog" style="max-width: min(94vw, 36rem);">
+      <div class="bg-neutral-900 border border-white/15 rounded-2xl p-6 shadow-2xl text-white">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+          <h1 id="scenes-dialog-heading" class="text-base font-semibold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+            Director Scenes Studio
+          </h1>
+          <form method="dialog">
+            <button type="submit" value="cancel" aria-label="Close director scenes dialog" class="text-neutral-400 hover:text-white text-lg font-bold transition">&times;</button>
+          </form>
+        </div>
+        <p class="text-xs text-neutral-400 mb-4">Launch one-click Hollywood master compositions across theme, typography, film stock, and acoustics.</p>
+        <div id="scenes-preset-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <button type="button" data-scene="oscar-prestige" autofocus class="scene-preset-card text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-amber-400/50 transition">
+            <div class="font-semibold text-amber-300 mb-0.5">Oscars Prestige Gold</div>
+            <div class="text-[11px] text-neutral-400">Paramount Gold · Imperial Serif · IMAX Hall</div>
+          </button>
+          <button type="button" data-scene="blade-runner-2099" class="scene-preset-card text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition">
+            <div class="font-semibold text-cyan-300 mb-0.5">Blade Runner 2099</div>
+            <div class="text-[11px] text-neutral-400">Cyberpunk Neon · Sci-Fi Cyber · 2.39:1 Scope</div>
+          </button>
+          <button type="button" data-scene="nolan-monolith" class="scene-preset-card text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-slate-300/50 transition">
+            <div class="font-semibold text-slate-200 mb-0.5">Nolan IMAX Monolith</div>
+            <div class="text-[11px] text-neutral-400">Void Platinum · Dark Braam · Bleach Bypass</div>
+          </button>
+          <button type="button" data-scene="vintage-technicolor" class="scene-preset-card text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-rose-400/50 transition">
+            <div class="font-semibold text-rose-300 mb-0.5">1978 Technicolor Reel</div>
+            <div class="text-[11px] text-neutral-400">Crimson Ruby · Royal Serif · 16mm Gritty</div>
+          </button>
+          <button type="button" data-scene="arcade-synthwave" class="scene-preset-card text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-pink-400/50 transition">
+            <div class="font-semibold text-pink-300 mb-0.5">80s Arcade Synthwave</div>
+            <div class="text-[11px] text-neutral-400">Cyber Sakura · 80s Synthwave · Cathedral</div>
+          </button>
+          <button type="button" data-scene="celestial-cosmos" class="scene-preset-card text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-sky-400/50 transition">
+            <div class="font-semibold text-sky-300 mb-0.5">Deep Cosmos Odyssey</div>
+            <div class="text-[11px] text-neutral-400">Sapphire · Celestial Ambient · Deep Cosmos</div>
+          </button>
+        </div>
       </div>
     </dialog>
 
@@ -2679,6 +2774,173 @@
     const btnEditTitle = document.getElementById('btn-edit-title');
     if (btnEditTitle) {
       btnEditTitle.addEventListener('click', promptEditTitle);
+    }
+
+    /**
+     * ========================================================================
+     * DIRECTOR SCENES STUDIO (NATIVE TOP-LAYER DIALOG & PRESETS)
+     * ========================================================================
+     */
+    const scenesDialog = document.getElementById('scenes-dialog');
+    const btnScenes = document.getElementById('btn-scenes');
+    const curatedScenes = {
+      'oscar-prestige': {
+        label: 'Oscars Prestige Gold',
+        theme: 'gold',
+        font: 'imperial',
+        stock: 'natural',
+        sound: 'epic',
+        room: 'imax',
+        grain: 'subtle',
+        vignette: 'deep',
+        aspect: '2.39:1 Scope'
+      },
+      'blade-runner-2099': {
+        label: 'Blade Runner 2099',
+        theme: 'cyberpunk',
+        font: 'cyber',
+        stock: 'vision3',
+        sound: 'synthwave',
+        room: 'cathedral',
+        grain: 'gritty',
+        vignette: 'deep',
+        aspect: '2.39:1 Scope'
+      },
+      'nolan-monolith': {
+        label: 'Nolan IMAX Monolith',
+        theme: 'platinum',
+        font: 'monumental',
+        stock: 'bleach',
+        sound: 'zimmer',
+        room: 'imax',
+        grain: 'subtle',
+        vignette: 'standard',
+        aspect: '16:9 Cinema'
+      },
+      'vintage-technicolor': {
+        label: '1978 Technicolor Reel',
+        theme: 'crimson',
+        font: 'royal',
+        stock: 'technicolor',
+        sound: 'epic',
+        room: 'studio',
+        grain: 'gritty',
+        vignette: 'deep',
+        aspect: '4:3 Vintage'
+      },
+      'arcade-synthwave': {
+        label: '80s Arcade Synthwave',
+        theme: 'sakura',
+        font: 'arthouse',
+        stock: 'technicolor',
+        sound: 'synthwave',
+        room: 'cathedral',
+        grain: 'vintage',
+        vignette: 'standard',
+        aspect: '16:9 Cinema'
+      },
+      'celestial-cosmos': {
+        label: 'Deep Cosmos Odyssey',
+        theme: 'sapphire',
+        font: 'imperial',
+        stock: 'vision3',
+        sound: 'celestial',
+        room: 'cosmos',
+        grain: 'off',
+        vignette: 'clean',
+        aspect: 'Full'
+      }
+    };
+
+    let supportsDisplayTransition;
+    function canTransitionDisplay() {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+      }
+      const probe = document.createElement('div');
+      probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = 'none';
+      supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+      probe.remove();
+      return supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+      return Boolean(window.CSS && CSS.supports && CSS.supports('overlay', 'auto') && canTransitionDisplay());
+    }
+
+    async function closeTopLayerDialog(dialogEl, returnVal = '') {
+      if (!dialogEl || !dialogEl.open) return;
+      if (!supportsTopLayerExit() && typeof dialogEl.getAnimations === 'function') {
+        dialogEl.setAttribute('data-closing', '');
+        const animations = dialogEl.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 450))
+          ]);
+        }
+        if (!dialogEl.hasAttribute('data-closing')) return;
+        dialogEl.removeAttribute('data-closing');
+      }
+      dialogEl.close(returnVal);
+    }
+
+    function applyCuratedScene(sceneKey) {
+      if (typeof sceneKey !== 'string' || !Object.prototype.hasOwnProperty.call(curatedScenes, sceneKey)) return;
+      const scene = curatedScenes[sceneKey];
+      applyProjectConfig({
+        theme: scene.theme,
+        font: scene.font,
+        stock: scene.stock,
+        sound: scene.sound,
+        room: scene.room,
+        grain: scene.grain,
+        vignette: scene.vignette,
+        aspect: scene.aspect
+      });
+      showDirectorToast(`Scene: ${scene.label}`, '🎬');
+    }
+
+    if (scenesDialog) {
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutsideScenes = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutsideScenes = false;
+        scenesDialog.addEventListener('pointerdown', (e) => {
+          pressedOutsideScenes = isOutsideScenes(e, scenesDialog);
+        });
+        scenesDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutsideScenes && isOutsideScenes(e, scenesDialog)) {
+            closeTopLayerDialog(scenesDialog, 'dismiss');
+          }
+        });
+      }
+      scenesDialog.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        closeTopLayerDialog(scenesDialog, 'cancel');
+      });
+      scenesDialog.addEventListener('close', () => {
+        scenesDialog.removeAttribute('data-closing');
+        scenesDialog.returnValue = '';
+      });
+      scenesDialog.querySelectorAll('.scene-preset-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const key = card.getAttribute('data-scene');
+          closeTopLayerDialog(scenesDialog, 'apply').then(() => applyCuratedScene(key));
+        });
+      });
+    }
+
+    if (btnScenes && scenesDialog && typeof scenesDialog.showModal === 'function') {
+      btnScenes.addEventListener('click', () => {
+        scenesDialog.showModal();
+      });
     }
 
     // Presenter Tagline Security Sanitization & Length Restriction
@@ -3908,7 +4170,7 @@
 
     // Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
-      if (titleDialog && titleDialog.open) return;
+      if ((titleDialog && titleDialog.open) || (scenesDialog && scenesDialog.open)) return;
       if (isEditableShortcutTarget(e.target)) {
         if (e.code === 'Escape') {
           if (e.target && typeof e.target.blur === 'function') e.target.blur();
@@ -4371,6 +4633,14 @@
       if (typeof cfg.speed === 'number' && !isNaN(cfg.speed)) {
         const clampedSpeed = Math.max(0.2, Math.min(3.0, cfg.speed));
         setPlaybackSpeed(clampedSpeed, false);
+      }
+      if (cfg.aspect && typeof cfg.aspect === 'string') {
+        const aTarget = cfg.aspect.toLowerCase().trim();
+        const aIdx = aspectRatios.findIndex((a) => a.name.toLowerCase() === aTarget);
+        if (aIdx !== -1) {
+          currentAspectIndex = aIdx;
+          applyAspectRatio();
+        }
       }
       showDirectorToast('Cinema Project Applied Successfully', '🎬');
       spawnSparkBurst(window.innerWidth / 2, window.innerHeight / 2, 45, 1.0);
