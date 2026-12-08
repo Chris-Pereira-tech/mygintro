@@ -245,6 +245,61 @@
       100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.4; }
     }
 
+    /* 4-Point Optical Anamorphic Diffraction Cross-Flare Star Burst */
+    .starburst-cross-flare {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: clamp(220px, 34vw, 460px);
+      height: clamp(220px, 34vw, 460px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 9;
+      mix-blend-mode: screen;
+      opacity: 0.55;
+      transition: opacity 0.35s ease;
+    }
+    .starburst-cross-flare.is-hidden {
+      opacity: 0 !important;
+    }
+    .starburst-cross-flare::before,
+    .starburst-cross-flare::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .starburst-cross-flare::before {
+      background:
+        linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--red-glow, #ff2a5f) 55%, transparent) 44%, #ffffff 50%, color-mix(in oklab, var(--red-glow, #ff2a5f) 55%, transparent) 56%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--red-glow, #ff2a5f) 55%, transparent) 44%, #ffffff 50%, color-mix(in oklab, var(--red-glow, #ff2a5f) 55%, transparent) 56%, transparent 100%);
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.55) 35%, transparent 72%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.55) 35%, transparent 72%);
+      clip-path: polygon(
+        50% 0%, 51.5% 48.5%, 100% 50%, 51.5% 51.5%,
+        50% 100%, 48.5% 51.5%, 0% 50%, 48.5% 48.5%
+      );
+    }
+    .starburst-cross-flare::after {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, color-mix(in oklab, var(--red-glow, #ff2a5f) 45%, transparent) 22%, transparent 62%);
+      transform: rotate(45deg) scale(0.72);
+      clip-path: polygon(
+        50% 0%, 51% 49%, 100% 50%, 51% 51%,
+        50% 100%, 49% 51%, 0% 50%, 49% 49%
+      );
+      opacity: 0.7;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .starburst-cross-flare {
+        animation: cross-flare-pulse calc(5.5s / var(--speed-mult)) ease-in-out infinite alternate;
+      }
+    }
+    @keyframes cross-flare-pulse {
+      0% { transform: translate(-50%, -50%) scale(0.82) rotate(0deg); opacity: 0.35; }
+      45% { transform: translate(-50%, -50%) scale(1.12) rotate(4deg); opacity: 0.72; }
+      100% { transform: translate(-50%, -50%) scale(0.95) rotate(-3deg); opacity: 0.48; }
+    }
+
     .flare-ghost {
       position: absolute;
       border-radius: 50%;
@@ -1117,6 +1172,7 @@
       <div class="crimson-nebula-core"></div>
       <div id="shockwave-ring"></div>
       <div id="iris-bloom-ring" class="iris-bloom-ring"></div>
+      <div id="starburst-cross-flare" class="starburst-cross-flare" aria-hidden="true"></div>
 
       <!-- Optical Lens Flare & Aperture Ghosts -->
       <div id="lens-flare-layer" class="lens-flare-layer">
@@ -1323,6 +1379,12 @@
       <button id="btn-bloom" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Iris Bloom Aura (,)">
         <span id="bloom-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>
         <span id="bloom-label">Bloom: ON</span>
+      </button>
+
+      <!-- Optical Diffraction Cross-Flare Button -->
+      <button type="button" id="btn-cross-flare" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Diffraction Cross-Flare (Shift+F)">
+        <span id="cross-flare-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>
+        <span id="cross-flare-label">Star: ON</span>
       </button>
 
       <!-- 3D Stage Horizon Floor Grid Button -->
@@ -1665,6 +1727,10 @@
           <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5">
             <span>Cue Click-Track</span>
             <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">Shift+T</kbd>
+          </div>
+          <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5">
+            <span>Cross-Flare Burst</span>
+            <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">Shift+F</kbd>
           </div>
         </div>
         <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-neutral-400 text-center">
@@ -2160,6 +2226,35 @@
     const btnReticle = document.getElementById('btn-reticle');
     if (btnReticle) {
       btnReticle.addEventListener('click', toggleDirectorReticle);
+    }
+
+    /**
+     * ========================================================================
+     * OPTICAL DIFFRACTION CROSS-FLARE BURST (SHIFT+F)
+     * ========================================================================
+     */
+    let isCrossFlareEnabled = true;
+
+    function toggleCrossFlare() {
+      isCrossFlareEnabled = !isCrossFlareEnabled;
+      const flare = document.getElementById('starburst-cross-flare');
+      const dot = document.getElementById('cross-flare-dot');
+      const label = document.getElementById('cross-flare-label');
+      const btn = document.getElementById('btn-cross-flare');
+      if (flare) flare.classList.toggle('is-hidden', !isCrossFlareEnabled);
+      if (dot) {
+        dot.className = isCrossFlareEnabled
+          ? 'w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]'
+          : 'w-2 h-2 rounded-full bg-neutral-600';
+      }
+      if (label) label.textContent = `Star: ${isCrossFlareEnabled ? 'ON' : 'OFF'}`;
+      if (btn) btn.setAttribute('aria-pressed', String(isCrossFlareEnabled));
+      showDirectorToast(`Diffraction Cross-Flare: ${isCrossFlareEnabled ? 'ON' : 'OFF'}`, '✦');
+    }
+
+    const btnCrossFlare = document.getElementById('btn-cross-flare');
+    if (btnCrossFlare) {
+      btnCrossFlare.addEventListener('click', toggleCrossFlare);
     }
 
     /**
@@ -4405,6 +4500,8 @@
         captureCinemaWallpaper();
       } else if (e.code === 'KeyR') {
         if (btnRecord) btnRecord.click();
+      } else if (e.shiftKey && e.code === 'KeyF') {
+        toggleCrossFlare();
       } else if (e.code === 'KeyF') {
         toggleTelemetry();
       } else if (e.code === 'KeyM') {
