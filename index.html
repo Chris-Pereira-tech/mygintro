@@ -1039,6 +1039,42 @@
       outline-offset: 2px;
     }
 
+    /* Accessible Focusgroup Director Toolbar */
+    [role="toolbar"] button {
+      min-inline-size: 24px;
+      min-block-size: 24px;
+    }
+    [role="toolbar"] button[aria-pressed="true"] {
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--red-glow, #ff2a5f) 55%, transparent);
+    }
+    .toolbar-separator {
+      border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+      block-size: 1.5rem;
+      align-self: center;
+      margin-inline: 2px;
+    }
+    @media (hover: hover) {
+      [role="toolbar"] button:hover {
+        border-color: rgba(255, 255, 255, 0.28);
+      }
+    }
+    @media (pointer: coarse) {
+      [role="toolbar"] button {
+        min-inline-size: 2.5rem;
+        min-block-size: 2.5rem;
+      }
+    }
+    @media (forced-colors: active) {
+      [role="toolbar"] button[aria-pressed="true"] {
+        outline: 2px solid Highlight;
+        background-color: Highlight;
+        color: HighlightText;
+      }
+      .toolbar-separator {
+        border-inline-start-color: ButtonText;
+      }
+    }
+
     /* Native Modal <dialog> Top-Layer & Scroll Containment */
     dialog.cinema-native-dialog {
       margin: auto;
@@ -1284,7 +1320,7 @@
     <!-- ======================================================================
          BOTTOM INTERACTIVE DIRECTOR BAR
          ====================================================================== -->
-    <div id="hud-bottom" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex flex-wrap items-center justify-center gap-2.5 bg-neutral-950/90 border border-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-2xl transition-opacity duration-500 w-[94vw] max-w-3xl">
+    <div id="hud-bottom" role="toolbar" focusgroup="toolbar wrap" aria-label="Director Studio Controls" aria-controls="cinema-viewport" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex flex-wrap items-center justify-center gap-2.5 bg-neutral-950/90 border border-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-2xl transition-opacity duration-500 w-[94vw] max-w-3xl">
       <!-- Interactive Cinema Timeline Scrubber -->
       <div class="w-full flex items-center justify-between gap-3 px-1 pb-1 pt-0.5 border-b border-white/10 mb-1 text-xs text-neutral-400 font-mono">
         <div class="flex items-center gap-2">
@@ -1293,90 +1329,95 @@
           <span class="text-neutral-500">/ 5.5s</span>
         </div>
         <div class="flex-1 relative flex items-center mx-2">
-          <input id="timeline-scrubber" type="range" min="0" max="5.5" step="0.05" value="0" class="w-full h-1.5 bg-white/20 accent-rose-500 rounded-lg cursor-pointer transition" title="Scrub Timeline (Arrow Left / Right)" />
+          <input id="timeline-scrubber" type="range" min="0" max="5.5" step="0.05" value="0" aria-label="Timeline scrubber" class="w-full h-1.5 bg-white/20 accent-rose-500 rounded-lg cursor-pointer transition" title="Scrub Timeline (Arrow Left / Right)" />
         </div>
-        <div class="hidden sm:flex items-center gap-1.5 text-[11px]">
-          <button data-seek="0.0" class="seek-btn px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 text-neutral-300 transition" title="Jump to Monogram Ignition">0.0s Ign</button>
-          <button data-seek="2.0" class="seek-btn px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 text-neutral-300 transition" title="Jump to Glide Transition">2.0s Glide</button>
-          <button data-seek="3.6" class="seek-btn px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 text-neutral-300 transition" title="Jump to Grand Reveal">3.6s Reveal</button>
+        <div role="group" aria-label="Timeline Keyframes" class="hidden sm:flex items-center gap-1.5 text-[11px]">
+          <button type="button" data-seek="0.0" class="seek-btn px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 text-neutral-300 transition" title="Jump to Monogram Ignition">0.0s Ign</button>
+          <button type="button" data-seek="2.0" class="seek-btn px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 text-neutral-300 transition" title="Jump to Glide Transition">2.0s Glide</button>
+          <button type="button" data-seek="3.6" class="seek-btn px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 text-neutral-300 transition" title="Jump to Grand Reveal">3.6s Reveal</button>
         </div>
       </div>
 
-      <button id="btn-replay" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-xs sm:text-sm font-medium text-white transition">
-        <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <div role="group" aria-label="Playback Controls" class="contents">
+      <button type="button" id="btn-replay" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-xs sm:text-sm font-medium text-white transition">
+        <svg aria-hidden="true" class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
         <span>Replay Intro</span>
       </button>
 
-      <button id="btn-sound" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 active:scale-95 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-red-950/70 border border-red-400/30 transition">
-        <svg id="sound-icon-on" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+      <button type="button" id="btn-sound" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 active:scale-95 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-red-950/70 border border-red-400/30 transition">
+        <svg aria-hidden="true" id="sound-icon-on" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
           <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" />
         </svg>
         <span id="sound-btn-text">Play Cinematic Audio</span>
       </button>
 
-      <button id="btn-pause" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition">
+      <button type="button" id="btn-pause" aria-pressed="false" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition">
         Pause
       </button>
+      </div>
 
-      <button id="btn-parallax" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Toggle 3D Parallax Tilt (T)">
+      <span role="separator" aria-orientation="vertical" class="toolbar-separator hidden md:inline-block"></span>
+
+      <div role="group" aria-label="Camera and Visual Optics" class="contents">
+      <button type="button" id="btn-parallax" aria-pressed="true" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Toggle 3D Parallax Tilt (T)">
         <span id="parallax-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>
         <span>3D Tilt</span>
       </button>
 
       <!-- Director Camera Angle Preset Button -->
-      <button id="btn-camera" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Camera Angle (C)">
-        <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <button type="button" id="btn-camera" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Camera Angle (C)">
+        <svg aria-hidden="true" class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
         </svg>
         <span id="camera-label">Cam: Center</span>
       </button>
 
       <!-- Director Auto-Orbit Camera Button -->
-      <button id="btn-orbit" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Toggle Auto-Orbit Turntable Camera (Y)">
+      <button type="button" id="btn-orbit" aria-pressed="false" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Toggle Auto-Orbit Turntable Camera (Y)">
         <span id="orbit-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
         <span id="orbit-label">Orbit: OFF</span>
       </button>
 
       <!-- Anamorphic Aspect Ratio Button -->
-      <button id="btn-aspect" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Aspect Ratio (A)">
+      <button type="button" id="btn-aspect" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Aspect Ratio (A)">
         <span class="text-rose-400 font-mono text-[11px] font-bold">2.39</span>
         <span id="aspect-label">Scope: Full</span>
       </button>
 
       <!-- Hyperdrive Warp Mode Button -->
-      <button id="btn-warp" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Hyperdrive Warp Speed (W)">
+      <button type="button" id="btn-warp" aria-pressed="false" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Hyperdrive Warp Speed (W)">
         <span id="warp-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
         <span id="warp-label">Warp: OFF</span>
       </button>
 
       <!-- Chromatic Aberration RGB Lens Split Button -->
-      <button id="btn-chroma" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Chromatic Aberration RGB Split (Z)">
+      <button type="button" id="btn-chroma" aria-pressed="false" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Chromatic Aberration RGB Split (Z)">
         <span id="chroma-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
         <span id="chroma-label">Chroma: OFF</span>
       </button>
 
       <!-- Volumetric Stage Spotlights Button -->
-      <button id="btn-spotlights" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Toggle Stage Spotlights (L)">
+      <button type="button" id="btn-spotlights" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Toggle Stage Spotlights (L)">
         <span id="spotlights-dot" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span>
         <span id="spotlights-label">Lights: ON</span>
       </button>
 
       <!-- Anamorphic Bokeh Orbs Button -->
-      <button id="btn-bokeh" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Toggle Anamorphic Lens Bokeh (K)">
+      <button type="button" id="btn-bokeh" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Toggle Anamorphic Lens Bokeh (K)">
         <span id="bokeh-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>
         <span id="bokeh-label">Bokeh: ON</span>
       </button>
 
       <!-- Anamorphic Lens Flare Optics Button -->
-      <button id="btn-flares" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Toggle Optical Lens Flares (;)">
+      <button type="button" id="btn-flares" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Toggle Optical Lens Flares (;)">
         <span id="flares-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>
         <span id="flares-label">Flares: ON</span>
       </button>
 
       <!-- Anamorphic Iris Bloom Aura Button -->
-      <button id="btn-bloom" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Iris Bloom Aura (,)">
+      <button type="button" id="btn-bloom" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Iris Bloom Aura (,)">
         <span id="bloom-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>
         <span id="bloom-label">Bloom: ON</span>
       </button>
@@ -1388,7 +1429,7 @@
       </button>
 
       <!-- 3D Stage Horizon Floor Grid Button -->
-      <button id="btn-grid" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle 3D Stage Horizon Grid (')">
+      <button type="button" id="btn-grid" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle 3D Stage Horizon Grid (')">
         <span id="grid-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>
         <span id="grid-label">Grid: ON</span>
       </button>
@@ -1398,20 +1439,24 @@
         <span id="reticle-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
         <span id="reticle-label">Reticle: OFF</span>
       </button>
+      </div>
 
+      <span role="separator" aria-orientation="vertical" class="toolbar-separator hidden sm:inline-block"></span>
+
+      <div role="group" aria-label="Presentation and Export" class="contents">
       <!-- Cinema Mode & Theater Fullscreen Buttons -->
-      <button id="btn-cinema" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Toggle Cinema Mode (H)">
+      <button type="button" id="btn-cinema" aria-pressed="false" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Toggle Cinema Mode (H)">
         <span>Cinema Mode</span>
       </button>
 
-      <button id="btn-fullscreen" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Toggle Theater Fullscreen (`)">
+      <button type="button" id="btn-fullscreen" aria-pressed="false" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Toggle Theater Fullscreen (`)">
         <span id="fullscreen-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
         <span id="fullscreen-label">Fullscreen</span>
       </button>
 
       <!-- 4K Cinema Wallpaper Snapshot Button -->
-      <button id="btn-snapshot" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Capture 4K Wallpaper (S)">
-        <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <button type="button" id="btn-snapshot" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Capture 4K Wallpaper (S)">
+        <svg aria-hidden="true" class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
@@ -1419,16 +1464,16 @@
       </button>
 
       <!-- Direct Share Permalink Button -->
-      <button id="btn-share" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Copy Direct Cinema Permalink">
-        <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <button type="button" id="btn-share" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Copy Direct Cinema Permalink">
+        <svg aria-hidden="true" class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
         </svg>
         <span>Share</span>
       </button>
 
       <!-- Cinema Project Preset Studio Button -->
-      <button id="btn-project" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Open Cinema Project Studio">
-        <span class="text-rose-400 text-xs">💾</span>
+      <button type="button" id="btn-project" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Open Cinema Project Studio">
+        <span class="text-rose-400 text-xs" aria-hidden="true">💾</span>
         <span>Project</span>
       </button>
 
@@ -1439,41 +1484,45 @@
       </button>
 
       <!-- Cinema WebM Video Reel Recorder Button -->
-      <button id="btn-record" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden xl:inline-flex items-center gap-1.5" title="Record WebM Cinema Reel (R)">
+      <button type="button" id="btn-record" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden xl:inline-flex items-center gap-1.5" title="Record WebM Cinema Reel (R)">
         <span id="record-dot" class="w-2 h-2 rounded-full bg-red-500"></span>
         <span id="record-label">Record Reel</span>
       </button>
+      </div>
 
+      <span role="separator" aria-orientation="vertical" class="toolbar-separator hidden lg:inline-block"></span>
+
+      <div role="group" aria-label="Audio and Acoustics" class="contents">
       <!-- Master Volume Controller -->
       <div class="flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl">
-        <button id="btn-mute" class="text-neutral-400 hover:text-white transition" title="Toggle Mute (M)">
-          <svg id="volume-icon" class="w-3.5 h-3.5 text-rose-400" fill="currentColor" viewBox="0 0 20 20">
+        <button type="button" id="btn-mute" aria-label="Toggle Mute" class="text-neutral-400 hover:text-white transition" title="Toggle Mute (M)">
+          <svg aria-hidden="true" id="volume-icon" class="w-3.5 h-3.5 text-rose-400" fill="currentColor" viewBox="0 0 20 20">
             <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" />
           </svg>
         </button>
-        <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.85" class="w-14 h-1 accent-rose-500 bg-white/20 rounded-lg cursor-pointer" title="Master Volume" />
+        <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.85" aria-label="Master volume" class="w-14 h-1 accent-rose-500 bg-white/20 rounded-lg cursor-pointer" title="Master Volume" />
       </div>
 
       <!-- Theater Bass Boost EQ Button -->
-      <button id="btn-bass-boost" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Theater Bass Boost (B)">
+      <button type="button" id="btn-bass-boost" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Theater Bass Boost (B)">
         <span id="bass-dot" class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#ff2a5f]"></span>
         <span id="bass-label">Bass: ON</span>
       </button>
 
       <!-- 3D Spatial Audio Tracking Button -->
-      <button id="btn-spatial" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle 3D Spatial Audio Panning (D)">
+      <button type="button" id="btn-spatial" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle 3D Spatial Audio Panning (D)">
         <span id="spatial-dot" class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]"></span>
         <span id="spatial-label">3D Audio: ON</span>
       </button>
 
       <!-- Harmonic Shimmer Overtones Button -->
-      <button id="btn-shimmer" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Phase-3 Harmonic Shimmer (.)">
+      <button type="button" id="btn-shimmer" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Phase-3 Harmonic Shimmer (.)">
         <span id="shimmer-dot" class="w-2 h-2 rounded-full bg-violet-400 shadow-[0_0_6px_#a78bfa]"></span>
         <span id="shimmer-label">Shimmer: ON</span>
       </button>
 
       <!-- Binaural Room Acoustics Preset Button -->
-      <button id="btn-room" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Binaural Room Acoustics (=)">
+      <button type="button" id="btn-room" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Binaural Room Acoustics (=)">
         <span class="w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_6px_#818cf8]"></span>
         <span id="room-label">Room: IMAX</span>
       </button>
@@ -1485,85 +1534,90 @@
       </button>
 
       <!-- Cinematic Soundscape Preset Button -->
-      <button id="btn-soundscape" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Cinematic Soundscape Preset (N)">
+      <button type="button" id="btn-soundscape" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Cinematic Soundscape Preset (N)">
         <span class="w-2 h-2 rounded-full bg-violet-400 shadow-[0_0_6px_#a78bfa]"></span>
         <span id="soundscape-label">Score: Epic</span>
       </button>
+      </div>
 
+      <span role="separator" aria-orientation="vertical" class="toolbar-separator hidden lg:inline-block"></span>
+
+      <div role="group" aria-label="Grading Typography and Speed" class="contents">
       <!-- Cinematic Typography Font Preset Button -->
-      <button id="btn-font" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Typography Font Preset (O)">
+      <button type="button" id="btn-font" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Typography Font Preset (O)">
         <span class="font-serif font-bold text-rose-400 text-xs">Aa</span>
         <span id="font-label">Font: Monumental</span>
       </button>
 
       <!-- Hollywood Studio Crest Emblem Button -->
-      <button id="btn-crest" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Studio Crest Emblem (G)">
+      <button type="button" id="btn-crest" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Studio Crest Emblem (G)">
         <span class="text-rose-400 font-bold text-xs">✪</span>
         <span id="crest-label">Crest: Laurels</span>
       </button>
 
       <!-- Hollywood Film Stock Color Grading Button -->
-      <button id="btn-film-stock" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Hollywood Film Stock Grading (V)">
-        <span class="text-amber-400 font-bold text-xs">🎞️</span>
+      <button type="button" id="btn-film-stock" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Hollywood Film Stock Grading (V)">
+        <span class="text-amber-400 font-bold text-xs" aria-hidden="true">🎞️</span>
         <span id="film-stock-label">Stock: Standard</span>
       </button>
 
       <!-- Audio Visualizer Mode Button -->
-      <button id="btn-visualizer" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Audio Visualizer Style (U)">
-        <span class="text-rose-400 font-bold text-xs">〰️</span>
+      <button type="button" id="btn-visualizer" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Audio Visualizer Style (U)">
+        <span class="text-rose-400 font-bold text-xs" aria-hidden="true">〰️</span>
         <span id="visualizer-label">Viz: Ribbon</span>
       </button>
 
       <!-- Cinematic Vignette Shutter Button -->
-      <button id="btn-vignette" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Vignette Shutter Style (J)">
+      <button type="button" id="btn-vignette" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Vignette Shutter Style (J)">
         <span class="text-rose-400 font-bold text-xs">◐</span>
         <span id="vignette-label">Shutter: Deep</span>
       </button>
 
       <!-- Cosmic Meteors Shower Button -->
-      <button id="btn-meteors" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Cosmic Meteor Shower (X)">
+      <button type="button" id="btn-meteors" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Cosmic Meteor Shower (X)">
         <span id="meteors-dot" class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]"></span>
         <span id="meteors-label">Meteors: ON</span>
       </button>
 
       <!-- Camera Impact Shake Button -->
-      <button id="btn-shake" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Camera Impact Shake (Q)">
+      <button type="button" id="btn-shake" aria-pressed="true" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Camera Impact Shake (Q)">
         <span id="shake-dot" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></span>
         <span id="shake-label">Shake: ON</span>
       </button>
 
       <!-- Retro CRT Scanlines Button -->
-      <button id="btn-crt" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Retro CRT Scanlines (I)">
+      <button type="button" id="btn-crt" aria-pressed="false" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Retro CRT Scanlines (I)">
         <span id="crt-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
         <span id="crt-label">CRT: OFF</span>
       </button>
 
       <!-- 35mm Hollywood Film Grain Button -->
-      <button id="btn-grain" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Film Grain Texture (\)">
-        <span class="text-rose-400 font-bold text-xs">🎞️</span>
+      <button type="button" id="btn-grain" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Cycle Film Grain Texture (\)">
+        <span class="text-rose-400 font-bold text-xs" aria-hidden="true">🎞️</span>
         <span id="grain-label">Grain: 35mm</span>
       </button>
 
       <!-- Multi-Gear Director Playback Speed Controller -->
       <div class="flex items-center gap-1 bg-black/60 border border-white/10 rounded-xl p-1">
-        <button id="btn-speed-down" class="w-6 h-7 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition flex items-center justify-center text-xs font-bold" title="Slow Down Playback ([)">−</button>
-        <button id="btn-speed-pill" class="px-2.5 py-1 rounded-lg text-xs bg-white/15 text-white font-medium transition flex items-center gap-1" title="Cycle Playback Speed ([ / ])">
-          <span class="text-rose-400 text-[10px]">⏱️</span>
+        <button type="button" id="btn-speed-down" aria-label="Slow down playback" class="w-6 h-7 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition flex items-center justify-center text-xs font-bold" title="Slow Down Playback ([)">−</button>
+        <button type="button" id="btn-speed-pill" class="px-2.5 py-1 rounded-lg text-xs bg-white/15 text-white font-medium transition flex items-center gap-1" title="Cycle Playback Speed ([ / ])">
+          <span class="text-rose-400 text-[10px]" aria-hidden="true">⏱️</span>
           <span id="speed-pill-label">1.0x</span>
         </button>
-        <button id="btn-speed-up" class="w-6 h-7 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition flex items-center justify-center text-xs font-bold" title="Speed Up Playback (])">+</button>
+        <button type="button" id="btn-speed-up" aria-label="Speed up playback" class="w-6 h-7 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition flex items-center justify-center text-xs font-bold" title="Speed Up Playback (])">+</button>
       </div>
 
       <!-- Showreel Auto-Loop Button -->
-      <button id="btn-loop" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Toggle Showreel Auto-Loop (/)">
+      <button type="button" id="btn-loop" aria-pressed="false" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden sm:inline-flex items-center gap-1.5" title="Toggle Showreel Auto-Loop (/)">
         <span id="loop-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
         <span id="loop-label">Loop: OFF</span>
       </button>
 
       <!-- Shortcuts Cheatsheet Info Button -->
-      <button id="btn-shortcuts" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-neutral-300 transition flex items-center justify-center" title="Keyboard Shortcuts (?)">
+      <button type="button" id="btn-shortcuts" aria-label="Keyboard Shortcuts" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-neutral-300 transition flex items-center justify-center" title="Keyboard Shortcuts (?)">
         ?
       </button>
+      </div>
     </div>
 
     <!-- Camera Shutter Flash Overlay -->
@@ -4187,6 +4241,7 @@
       isAutoLoopMode = !isAutoLoopMode;
       const dot = document.getElementById('loop-dot');
       const label = document.getElementById('loop-label');
+      const btn = document.getElementById('btn-loop');
       if (dot) {
         dot.className = isAutoLoopMode
           ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]'
@@ -4195,8 +4250,44 @@
       if (label) {
         label.textContent = `Loop: ${isAutoLoopMode ? 'ON' : 'OFF'}`;
       }
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(isAutoLoopMode));
+      }
       showDirectorToast(`Showreel Auto-Loop: ${isAutoLoopMode ? 'ON' : 'OFF'}`, '🔁');
     }
+
+    function initDirectorToolbarFallback() {
+      if (!hudBottom || ('focusGroup' in HTMLElement.prototype)) return;
+      const getItems = () => Array.from(hudBottom.querySelectorAll('button')).filter(
+        (btn) => btn.offsetParent !== null
+      );
+      const allButtons = Array.from(hudBottom.querySelectorAll('button'));
+      allButtons.forEach((b, idx) => { b.tabIndex = idx === 0 ? 0 : -1; });
+      hudBottom.addEventListener('focusin', (e) => {
+        if (e.target && e.target.tagName === 'BUTTON' && allButtons.includes(e.target)) {
+          allButtons.forEach((b) => { b.tabIndex = b === e.target ? 0 : -1; });
+        }
+      });
+      hudBottom.addEventListener('keydown', (e) => {
+        if (!e.target || e.target.tagName !== 'BUTTON') return;
+        const items = getItems();
+        if (!items.length) return;
+        const idx = items.indexOf(e.target);
+        if (idx === -1) return;
+        const rtl = getComputedStyle(hudBottom).direction === 'rtl';
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + (rtl ? -1 : 1) + items.length) % items.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx + (rtl ? 1 : -1) + items.length) % items.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = items.length - 1;
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          e.stopPropagation();
+          items[nextIdx].focus();
+        }
+      });
+    }
+    initDirectorToolbarFallback();
 
     const btnLoop = document.getElementById('btn-loop');
     if (btnLoop) {
@@ -4339,13 +4430,17 @@
 
     function toggleCinemaMode() {
       isCinemaMode = !isCinemaMode;
-      const opacityClass = isCinemaMode ? 'opacity-0' : 'opacity-100';
-      const pointerClass = isCinemaMode ? 'pointer-events-none' : 'pointer-events-auto';
+      hudTop.classList.toggle('opacity-0', isCinemaMode);
+      hudTop.classList.toggle('opacity-100', !isCinemaMode);
+      hudTop.classList.toggle('pointer-events-none', isCinemaMode);
 
-      hudTop.className = `fixed top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 z-40 transition-opacity duration-500 ${opacityClass} ${isCinemaMode ? 'pointer-events-none' : ''}`;
-      hudBottom.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex flex-wrap items-center justify-center gap-2.5 bg-neutral-950/90 border border-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-2xl transition-opacity duration-500 w-[92vw] max-w-2xl ${opacityClass} ${pointerClass}`;
-      
+      hudBottom.classList.toggle('opacity-0', isCinemaMode);
+      hudBottom.classList.toggle('opacity-100', !isCinemaMode);
+      hudBottom.classList.toggle('pointer-events-none', isCinemaMode);
+      hudBottom.classList.toggle('pointer-events-auto', !isCinemaMode);
+
       btnCinema.textContent = isCinemaMode ? 'Exit Cinema (H)' : 'Cinema Mode';
+      btnCinema.setAttribute('aria-pressed', String(isCinemaMode));
     }
 
     btnReplay.addEventListener('click', () => restartAnimation(false));
@@ -4355,6 +4450,7 @@
       isPaused = !isPaused;
       viewport.classList.toggle('paused', isPaused);
       btnPause.textContent = isPaused ? 'Resume' : 'Pause';
+      btnPause.setAttribute('aria-pressed', String(isPaused));
     });
 
     if (btnCinema) {
