@@ -1416,6 +1416,12 @@
         <span id="room-label">Room: IMAX</span>
       </button>
 
+      <!-- Director Cue Metronome Click-Track Button -->
+      <button type="button" id="btn-click-track" aria-pressed="false" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden lg:inline-flex items-center gap-1.5" title="Toggle Cue Metronome Click-Track (Shift+T)">
+        <span id="click-track-dot" class="w-2 h-2 rounded-full bg-neutral-600"></span>
+        <span id="click-track-label">Cue Ticks: OFF</span>
+      </button>
+
       <!-- Cinematic Soundscape Preset Button -->
       <button id="btn-soundscape" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition hidden md:inline-flex items-center gap-1.5" title="Cycle Cinematic Soundscape Preset (N)">
         <span class="w-2 h-2 rounded-full bg-violet-400 shadow-[0_0_6px_#a78bfa]"></span>
@@ -1655,6 +1661,10 @@
           <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5">
             <span>Safe-Zone Reticle</span>
             <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">-</kbd>
+          </div>
+          <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5">
+            <span>Cue Click-Track</span>
+            <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-rose-300">Shift+T</kbd>
           </div>
         </div>
         <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-neutral-400 text-center">
@@ -3099,6 +3109,7 @@
     let masterGain = null;
     let soundBus = null;
     let bassBoostFilter = null;
+    let airPresenceFilter = null;
     let convolverNode = null;
     let reverbWetGain = null;
     let dryGain = null;
@@ -3106,6 +3117,7 @@
     let bassBoostEnabled = true;
     let isSpatialAudioEnabled = true;
     let isShimmerEnabled = true;
+    let isClickTrackEnabled = false;
     let masterCompressor = null;
     let analyser = null;
     let analyserData = null;
@@ -3196,15 +3208,19 @@
         convolverNode = audioCtx.createConvolver();
         convolverNode.buffer = createSyntheticReverbBuffer(audioCtx, activeRoom.duration, activeRoom.decay);
 
-        // 4. Cinema Bass Boost EQ (Low-shelf 68Hz +8.5dB)
+        // 4. Cinema Bass Boost EQ (Low-shelf 68Hz +8.5dB) & Stereo Air-Presence Shelf (8.5kHz +2.5dB)
         bassBoostFilter = audioCtx.createBiquadFilter();
         bassBoostFilter.type = 'lowshelf';
         bassBoostFilter.frequency.setValueAtTime(68, audioCtx.currentTime);
         bassBoostFilter.gain.setValueAtTime(bassBoostEnabled ? 8.5 : 0, audioCtx.currentTime);
 
-        // Route: soundBus -> dryGain -> bassBoostFilter
-        //        soundBus -> convolver -> reverbWetGain -> bassBoostFilter
-        //        bassBoostFilter -> masterGain -> analyser -> destination
+        airPresenceFilter = audioCtx.createBiquadFilter();
+        airPresenceFilter.type = 'highshelf';
+        airPresenceFilter.frequency.setValueAtTime(8500, audioCtx.currentTime);
+        airPresenceFilter.gain.setValueAtTime(2.5, audioCtx.currentTime);
+
+        // Route: soundBus -> dryGain -> bassBoostFilter -> airPresenceFilter
+        //        soundBus -> convolver -> reverbWetGain -> bassBoostFilter -> airPresenceFilter
         soundBus.connect(dryGain);
         dryGain.connect(bassBoostFilter);
 
@@ -3212,13 +3228,15 @@
         convolverNode.connect(reverbWetGain);
         reverbWetGain.connect(bassBoostFilter);
 
+        bassBoostFilter.connect(airPresenceFilter);
+
         if (audioCtx.createStereoPanner) {
           spatialPanner = audioCtx.createStereoPanner();
           spatialPanner.pan.setValueAtTime(0, audioCtx.currentTime);
-          bassBoostFilter.connect(spatialPanner);
+          airPresenceFilter.connect(spatialPanner);
           spatialPanner.connect(masterGain);
         } else {
-          bassBoostFilter.connect(masterGain);
+          airPresenceFilter.connect(masterGain);
         }
 
         analyser = audioCtx.createAnalyser();
@@ -3326,6 +3344,33 @@
     const btnShimmer = document.getElementById('btn-shimmer');
     if (btnShimmer) {
       btnShimmer.addEventListener('click', toggleHarmonicShimmer);
+    }
+
+    function toggleClickTrack() {
+      isClickTrackEnabled = !isClickTrackEnabled;
+      const dot = document.getElementById('click-track-dot');
+      const label = document.getElementById('click-track-label');
+      const btn = document.getElementById('btn-click-track');
+      if (dot) {
+        dot.className = isClickTrackEnabled
+          ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]'
+          : 'w-2 h-2 rounded-full bg-neutral-600';
+      }
+      if (label) {
+        label.textContent = `Cue Ticks: ${isClickTrackEnabled ? 'ON' : 'OFF'}`;
+      }
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(isClickTrackEnabled));
+      }
+      showDirectorToast(`Cue Metronome Click-Track: ${isClickTrackEnabled ? 'ON' : 'OFF'}`, '⏱️');
+    }
+
+    const btnClickTrack = document.getElementById('btn-click-track');
+    if (btnClickTrack) {
+      btnClickTrack.addEventListener('click', () => {
+        initAudioEngine();
+        toggleClickTrack();
+      });
     }
 
     const btnBassBoost = document.getElementById('btn-bass-boost');
@@ -3846,6 +3891,28 @@
           });
         }
 
+        // Director Cue Metronome Sync Pulses (Phase 1: 0.0s, Phase 2: 2.0s, Phase 3: 3.6s)
+        if (isClickTrackEnabled) {
+          const cueMarks = [
+            { time: 0.02, freq: 1318.51 },
+            { time: 2.0, freq: 1567.98 },
+            { time: 3.6, freq: 1975.53 }
+          ];
+          cueMarks.forEach((mark) => {
+            const tickTime = now + mark.time * invSpeed;
+            const cOsc = audioCtx.createOscillator();
+            const cGain = audioCtx.createGain();
+            cOsc.type = 'triangle';
+            cOsc.frequency.setValueAtTime(mark.freq, tickTime);
+            cGain.gain.setValueAtTime(0.0001, tickTime);
+            cGain.gain.linearRampToValueAtTime(0.18, tickTime + 0.008);
+            cGain.gain.exponentialRampToValueAtTime(0.0001, tickTime + 0.075);
+            cOsc.connect(cGain).connect(masterGain);
+            cOsc.start(tickTime);
+            cOsc.stop(tickTime + 0.09);
+          });
+        }
+
         setTimeout(() => {
           isAudioPlaying = false;
           if (soundBtnText) soundBtnText.textContent = 'Play Cinematic Audio';
@@ -4313,6 +4380,9 @@
         toggleCinemaMode();
       } else if (e.code === 'KeyP') {
         btnPause.click();
+      } else if (e.shiftKey && e.code === 'KeyT') {
+        initAudioEngine();
+        toggleClickTrack();
       } else if (e.code === 'KeyT') {
         toggleParallax();
       } else if (e.code === 'KeyC') {
