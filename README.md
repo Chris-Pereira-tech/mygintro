@@ -175,8 +175,8 @@ Cycle between 5 authentic post-production cinema color grading profiles via key 
 - **Browser Autoplay Resilience**: Web Audio context initialization includes graceful catch handlers and viewport-wide user gesture un-suspension listeners.
 
 ### 🧪 26. Automated Smoke Test Suite (`npm test`)
-- **Built-in Verification Harness**: Native Node.js test script (`test/intro-smoke.test.js`) executing 14 automated test suites verifying:
-  - 41 vital cinema DOM fixture IDs.
+- **Built-in Verification Harness**: Native Node.js test script (`test/intro-smoke.test.js`) executing 17 automated test suites verifying:
+  - 48 vital cinema DOM fixture IDs.
   - Complete schema for all 10 universe palettes and required color channels.
   - Procedural soundscape synthesis routing, dynamics compressor, shimmer audio nodes, and binaural room acoustics presets.
   - All 5 typography presets and Google Fonts links.
@@ -190,6 +190,7 @@ Cycle between 5 authentic post-production cinema color grading profiles via key 
   - Global shortcut input isolation, local preset vault persistence, and 16KB JSON payload caps.
   - Native `<dialog>` top-layer semantics, showreel auto-loop, 3D stage horizon grid, and `aria-live="polite"` toast region.
   - IME composition guards (`isComposing` / `keyCode === 229`), `themes` own-property lookup shield, and `file://` permalink safety.
+  - Native animated `<dialog id="scenes-dialog">` top-layer transitions, `focusgroup` director toolbar & roving-tabindex fallback, safe-zone reticle, cue click-track, cross-flare, and recursive JSON prototype shields.
 
 ### 💥 27. Dynamic Camera Impact Shake & Traumatic Shockwave Rumble (`Q`)
 - **Hollywood Trauma Physics**: Mathematically modeled quadratic impact camera shake (`shake = trauma^2 * scale`) simulating real cinema camera shudder during:
@@ -284,6 +285,21 @@ Cycle between 5 authentic post-production cinema color grading profiles via key 
 - **IME-Safe Enter Handling**: Inline tagline editing and the Title Studio form ignore `Enter` confirmations during active IME composition (`e.isComposing || e.keyCode === 229`).
 - **Prototype & Origin Guards**: `applyTheme` enforces own-property checks (`Object.prototype.hasOwnProperty.call`), `loadLocalCinemaPreset` caps local storage reads at 16KB, `generateShareUrl` safely supports `file://` origins, and `#director-toast` exposes `role="status" aria-live="polite" aria-atomic="true"`.
 
+### 🎞️ 46. Curated Director Scenes Studio
+- **One-Click Master Presets**: Open **Scenes** (`#scenes-dialog`) to launch 6 curated Hollywood compositions (*Oscars Prestige Gold*, *Blade Runner 2099*, *Nolan IMAX Monolith*, *1978 Technicolor Reel*, *80s Arcade Synthwave*, *Deep Cosmos Odyssey*) across theme, font, film stock, soundscape, room acoustics, grain, vignette, and aspect ratio.
+- **Top-Layer Discrete Transitions**: Uses `@starting-style`, `transition-behavior: allow-discrete`, `overlay`, `closedby="any"` light-dismiss, and progressive exit animation fallback (`supportsTopLayerExit`).
+
+### 📐 47. Broadcast Safe-Zone Viewfinder Reticle (`-`)
+- **SMPTE Framing Guides**: Toggle `#director-reticle` via `-` or **Reticle** to overlay 90% action-safe and 80% title-safe dashed guides, `color-mix(in oklab, ...)` corner brackets, and a center optical crosshair.
+
+### ✦ 48. Anamorphic Diffraction Cross-Flare & Cue Click-Track (`Shift+F` / `Shift+T`)
+- **Diffraction Cross-Flare (`Shift+F`)**: 4-point optical star burst (`#starburst-cross-flare`) behind the monogram using `mix-blend-mode: screen` and reduced-motion-aware pulse choreography.
+- **Cue Metronome Click-Track & Air-Presence Shelf (`Shift+T`)**: Adds an 8.5kHz `+2.5dB` stereo air-presence high-shelf filter and optional Phase 1/2/3 sync click pulses (`0.0s`, `2.0s`, `3.6s`).
+
+### ♿ 49. Accessible Focusgroup Toolbar & Deep Payload Hardening
+- **Composite Toolbar Navigation**: `#hud-bottom` uses `role="toolbar"`, `focusgroup="toolbar wrap"`, semantic `role="group"` / `role="separator"` regions, synchronized `aria-pressed` states, forced-colors support, and a feature-detected `!('focusGroup' in HTMLElement.prototype)` roving-tabindex fallback.
+- **Deep JSON & URL Guards**: `isSafeProjectPayload()` recursively rejects prototype-polluting keys and nesting deeper than 4 levels, `restoreStateFromUrl()` caps query strings at 2KB, and clipboard actions announce both success and failure to `#director-toast`.
+
 ---
 
 ## 🎬 Cinematic Timeline & Phase Breakdown
@@ -338,6 +354,9 @@ Cycle between 5 authentic post-production cinema color grading profiles via key 
 | `/` | **Showreel Auto-Loop** | Toggle continuous automatic sequence looping for showreels |
 | `'` | **Stage Horizon Grid** | Toggle 3D perspective stage horizon floor grid |
 | `=` | **Room Acoustics** | Cycle binaural reverb room presets (IMAX, Cathedral, Studio, Cosmos) |
+| `-` | **Safe-Zone Reticle** | Toggle SMPTE 90%/80% broadcast viewfinder safe-zone reticle |
+| `Shift+T` | **Cue Click-Track** | Toggle Phase 1/2/3 director cue metronome sync pulses |
+| `Shift+F` | **Cross-Flare Burst** | Toggle 4-point optical diffraction cross-flare star burst |
 | `←` / `→` | **Scrub Timeline** | Step forward / backward by 0.25 seconds |
 | `?` | **Shortcuts Modal** | Open interactive director shortcuts modal cheatsheet |
 | `Esc` | **Close Modal** | Close any open modal dialog |
